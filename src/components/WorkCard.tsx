@@ -88,11 +88,6 @@ export function WorkCard({
 
       {/* Architectural Screenshot Stage (16:10) */}
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-[var(--stage)] transition-colors duration-300 group-hover:bg-[var(--stage-hover)]">
-        {/* Top-left index numeral */}
-        <span className="font-mono-tabular pointer-events-none absolute top-3.5 left-4 z-20 rounded-md bg-[var(--bg)]/80 px-2 py-0.5 text-[11px] font-medium text-[var(--ink-secondary)] backdrop-blur-sm">
-          {app.index}
-        </span>
-
         {shotSrc ? (
           <div
             className={`flex h-full w-full items-center justify-center ${
@@ -132,6 +127,9 @@ export function WorkCard({
       <div className="relative z-20 flex flex-1 flex-col justify-between gap-2.5 px-5 py-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-2.5">
+            <span className="font-mono-tabular shrink-0 text-[11px] text-[var(--ink-muted)]">
+              {app.index}
+            </span>
             <img
               src={app.icon}
               alt=""
