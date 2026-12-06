@@ -562,12 +562,12 @@ export const APPS: AppEntry[] = [
     ],
     screenshots: [
       {
-        src: '/media/shots/hark/workspace.webp',
-        label: { zh: '工作区总览', en: 'Workspace Overview' },
-      },
-      {
         src: '/media/shots/hark/request.webp',
         label: { zh: '请求与响应检查器', en: 'Request & Response' },
+      },
+      {
+        src: '/media/shots/hark/workspace.webp',
+        label: { zh: '工作区总览', en: 'Workspace Overview' },
       },
     ],
   },
