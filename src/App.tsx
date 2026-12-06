@@ -26,6 +26,9 @@ function getInitialLang(): Lang {
 
 function getInitialTheme(): 'light' | 'dark' {
   try {
+    const params = new URLSearchParams(window.location.search)
+    const t = params.get('theme')
+    if (t === 'light' || t === 'dark') return t
     return document.documentElement.classList.contains('dark') ? 'dark' : 'light'
   } catch {
     return 'light'
@@ -191,12 +194,12 @@ export function App() {
                         <motion.span
                           layoutId="cat-pill"
                           transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                          className="absolute inset-0 -z-10 rounded-full bg-[var(--accent-bg)]"
+                          className="absolute inset-0 rounded-full bg-[var(--accent-bg)]"
                         />
                       )}
-                      <span>{cat.label[lang]}</span>
+                      <span className="relative z-10">{cat.label[lang]}</span>
                       <span
-                        className={`font-mono-tabular ml-1.5 text-[11px] ${
+                        className={`font-mono-tabular relative z-10 ml-1.5 text-[11px] ${
                           active ? 'opacity-65' : 'text-[var(--ink-muted)]'
                         }`}
                       >

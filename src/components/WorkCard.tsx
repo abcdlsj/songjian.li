@@ -102,8 +102,7 @@ export function WorkCard({
             <img
               src={shotSrc}
               alt={`${app.name} — ${primaryShot.label[lang]}`}
-              loading={index < 4 ? 'eager' : 'lazy'}
-              decoding="async"
+              loading={index < 6 ? 'eager' : 'lazy'}
               className={`shot-shadow rounded-lg object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.024] ${
                 isPortrait ? 'h-full w-auto max-w-full' : 'max-h-full max-w-full'
               }`}

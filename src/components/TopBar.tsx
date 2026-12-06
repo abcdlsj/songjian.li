@@ -66,7 +66,7 @@ export function TopBar({
                   key={code}
                   type="button"
                   onClick={() => onToggleLang(code)}
-                  className={`relative z-10 flex h-full items-center justify-center rounded-md px-2.5 font-medium transition-colors cursor-pointer ${
+                  className={`relative flex h-full items-center justify-center rounded-md px-2.5 font-medium transition-colors cursor-pointer ${
                     active
                       ? 'text-[var(--accent-fg)]'
                       : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
@@ -76,10 +76,10 @@ export function TopBar({
                     <motion.span
                       layoutId="lang-pill"
                       transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                      className="absolute inset-0 -z-10 rounded-md bg-[var(--accent-bg)]"
+                      className="absolute inset-0 rounded-md bg-[var(--accent-bg)]"
                     />
                   )}
-                  {code === 'zh' ? '中' : 'EN'}
+                  <span className="relative z-10">{code === 'zh' ? '中' : 'EN'}</span>
                 </button>
               )
             })}
