@@ -396,16 +396,8 @@ export const APPS: AppEntry[] = [
     ],
     screenshots: [
       {
-        src: '/media/shots/zoet/emby-home.webp',
-        label: { zh: 'Emby 媒体库', en: 'Emby Library' },
-      },
-      {
-        src: '/media/shots/zoet/emby-detail.webp',
-        label: { zh: '剧集与音轨选择', en: 'Detail & Tracks' },
-      },
-      {
-        src: '/media/shots/zoet/plugins.webp',
-        label: { zh: '沙盒插件管理', en: 'Sandboxed Plugins' },
+        src: '/media/shots/zoet/home.webp',
+        label: { zh: 'Pure Glass 影院首页', en: 'Pure Glass Cinema Home' },
       },
     ],
   },
@@ -568,8 +560,16 @@ export const APPS: AppEntry[] = [
         },
       },
     ],
-    screenshots: [],
-    pendingScreenshot: true,
+    screenshots: [
+      {
+        src: '/media/shots/hark/workspace.webp',
+        label: { zh: '工作区总览', en: 'Workspace Overview' },
+      },
+      {
+        src: '/media/shots/hark/request.webp',
+        label: { zh: '请求与响应检查器', en: 'Request & Response' },
+      },
+    ],
   },
   {
     slug: 'waystone',
@@ -614,8 +614,25 @@ export const APPS: AppEntry[] = [
         },
       },
     ],
-    screenshots: [],
-    pendingScreenshot: true,
+    screenshots: [
+      {
+        src: '/media/shots/waystone/stream-cards.webp',
+        label: { zh: '卡牌串流与热键', en: 'Card Stream & Hotkeys' },
+      },
+      {
+        src: '/media/shots/waystone/panel.webp',
+        label: { zh: '串流控制面板', en: 'Stream Control Panel' },
+      },
+      {
+        src: '/media/shots/waystone/novel.webp',
+        label: { zh: '视觉小说热键预设', en: 'Visual Novel Preset' },
+      },
+      {
+        src: '/media/shots/waystone/home.webp',
+        label: { zh: '主机列表与连接', en: 'Hosts & Status' },
+        fit: 'portrait',
+      },
+    ],
   },
   {
     slug: 'gauge',
