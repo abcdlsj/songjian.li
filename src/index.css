@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --stage: #e9ecef;
+  --stage-hover: #e2e6eb;
+  --ink: #111214;
+  --ink-secondary: #555961;
+  --ink-muted: #848994;
+  --border: rgba(17, 18, 20, 0.08);
+  --border-strong: rgba(17, 18, 20, 0.16);
+  --sheen: rgba(17, 18, 20, 0.045);
+  --accent-bg: #111214;
+  --accent-fg: #f4f5f7;
+}
+
+.dark {
+  --bg: #0b0c0e;
+  --surface: #131519;
+  --stage: #171a20;
+  --stage-hover: #1d2128;
+  --ink: #f2f3f5;
+  --ink-secondary: #989ea9;
+  --ink-muted: #646a76;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.17);
+  --sheen: rgba(255, 255, 255, 0.055);
+  --accent-bg: #f2f3f5;
+  --accent-fg: #0b0c0e;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    color: var(--ink);
+    transition: background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  ::selection {
+    background-color: var(--ink);
+    color: var(--bg);
+  }
+}
+
+.font-mono-tabular {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
+    Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.hairline {
+  border-color: var(--border);
+}
+
+.hairline-strong {
+  border-color: var(--border-strong);
+}
+
+/* Subtle architectural screenshot framing shadow */
+.shot-shadow {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 12px 32px -12px rgba(0, 0, 0, 0.16),
+    0 0 0 1px rgba(17, 18, 20, 0.06);
+}
+
+.dark .shot-shadow {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 18px 40px -14px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.09);
+}
+
+/* Scrollbar minimalism */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
