@@ -467,7 +467,7 @@ export const APPS: AppEntry[] = [
     version: 'v0.4.0',
     category: 'utility',
     platforms: ['macOS'],
-    icon: '/media/icons/eave.webp',
+    icon: '/media/icons/eave.svg',
     brewCask: 'eave',
     stack: 'Pure Swift · AppKit · SwiftUI · Zero Dependencies',
     license: 'MIT',

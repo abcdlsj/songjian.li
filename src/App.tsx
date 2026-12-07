@@ -4,7 +4,6 @@ import { APPS, CATEGORIES, getAppBySlug, type Category, type Lang } from './data
 import { TopBar } from './components/TopBar'
 import { WorkCard } from './components/WorkCard'
 import { AppDetail } from './components/AppDetail'
-import { CommandPalette } from './components/CommandPalette'
 
 function parseSlugFromPath(pathname: string): string | null {
   const match = pathname.replace(/\/+$/, '').match(/^\/apps\/([^/]+)$/)
@@ -42,8 +41,6 @@ export function App() {
   const [lang, setLang] = useState<Lang>(getInitialLang)
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme)
   const [category, setCategory] = useState<Category>('all')
-  const [focusedIdx, setFocusedIdx] = useState<number>(-1)
-  const [paletteOpen, setPaletteOpen] = useState(false)
 
   const activeApp = useMemo(() => (slug ? getAppBySlug(slug) : undefined), [slug])
 
@@ -89,55 +86,14 @@ export function App() {
 
   useEffect(() => {
     if (activeApp) {
-      document.title = `${activeApp.name} — Songjian Li`
+      document.title = `${activeApp.name} — abcdlsj`
     } else {
       document.title =
         lang === 'zh'
-          ? 'Songjian Li — 独立软件作品集'
-          : 'Songjian Li — Independent Software'
+          ? 'abcdlsj — 独立软件作品集'
+          : 'abcdlsj — Independent Software'
     }
   }, [activeApp, lang])
-
-  // Global keyboard navigation: ⌘K / / for palette, J/K/Enter on gallery
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      const target = e.target as HTMLElement | null
-      const inInput =
-        target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')
-
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        setPaletteOpen((v) => !v)
-        return
-      }
-      if (inInput || paletteOpen) return
-
-      if (e.key === '/') {
-        e.preventDefault()
-        setPaletteOpen(true)
-        return
-      }
-
-      if (!activeApp) {
-        if (e.key === 'j' || e.key === 'ArrowDown') {
-          e.preventDefault()
-          setFocusedIdx((i) => Math.min(i + 1, visibleApps.length - 1))
-        } else if (e.key === 'k' || e.key === 'ArrowUp') {
-          e.preventDefault()
-          setFocusedIdx((i) => Math.max(i - 1, 0))
-        } else if (e.key === 'Enter' && focusedIdx >= 0 && visibleApps[focusedIdx]) {
-          e.preventDefault()
-          navigate(visibleApps[focusedIdx].slug)
-        }
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [activeApp, paletteOpen, visibleApps, focusedIdx, navigate])
-
-  useEffect(() => {
-    setFocusedIdx(-1)
-  }, [category, slug])
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
@@ -146,7 +102,6 @@ export function App() {
         onToggleLang={setLang}
         theme={theme}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-        onOpenPalette={() => setPaletteOpen(true)}
         onGoHome={() => navigate(null)}
         totalCount={APPS.length}
       />
@@ -209,10 +164,6 @@ export function App() {
                   )
                 })}
               </div>
-
-              <span className="font-mono-tabular hidden text-[11px] text-[var(--ink-muted)] md:inline">
-                {lang === 'zh' ? 'J / K 切换 · ⏎ 查看 · ⌘K 搜索' : 'J / K move · ⏎ open · ⌘K jump'}
-              </span>
             </div>
 
             {/* 2-Column Editorial Gallery Grid */}
@@ -223,9 +174,9 @@ export function App() {
                   app={app}
                   lang={lang}
                   theme={theme}
-                  focused={focusedIdx === idx}
+                  focused={false}
                   index={idx}
-                  onHover={() => setFocusedIdx(-1)}
+                  onHover={() => {}}
                   onSelect={(next) => navigate(next)}
                 />
               ))}
@@ -234,7 +185,7 @@ export function App() {
             {/* Quiet Footer */}
             <footer className="mt-16 flex flex-col items-start justify-between gap-3 border-t hairline pt-6 text-[12.5px] text-[var(--ink-muted)] sm:flex-row sm:items-center">
               <div className="flex items-center gap-3">
-                <span className="font-medium text-[var(--ink-secondary)]">Songjian Li</span>
+                <span className="font-medium text-[var(--ink-secondary)]">abcdlsj</span>
                 <span>·</span>
                 <span className="font-mono-tabular">
                   brew tap abcdlsj/tap
@@ -262,16 +213,6 @@ export function App() {
           </motion.main>
         )}
       </AnimatePresence>
-
-      <CommandPalette
-        open={paletteOpen}
-        onClose={() => setPaletteOpen(false)}
-        lang={lang}
-        theme={theme}
-        onSelectApp={(next) => navigate(next)}
-        onToggleLang={() => setLang((l) => (l === 'zh' ? 'en' : 'zh'))}
-        onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
-      />
     </div>
   )
 }

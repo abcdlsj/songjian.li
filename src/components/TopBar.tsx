@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { Command, Github, Moon, Sun } from 'lucide-react'
+import { Github, Moon, Sun } from 'lucide-react'
 import type { Lang } from '../data/apps'
 
 interface TopBarProps {
@@ -7,7 +7,6 @@ interface TopBarProps {
   onToggleLang: (next: Lang) => void
   theme: 'light' | 'dark'
   onToggleTheme: () => void
-  onOpenPalette: () => void
   onGoHome: () => void
   totalCount: number
 }
@@ -17,7 +16,6 @@ export function TopBar({
   onToggleLang,
   theme,
   onToggleTheme,
-  onOpenPalette,
   onGoHome,
   totalCount,
 }: TopBarProps) {
@@ -27,10 +25,15 @@ export function TopBar({
         <button
           type="button"
           onClick={onGoHome}
-          className="group flex items-center gap-3 text-left focus:outline-none cursor-pointer"
+          className="group flex items-center gap-2.5 text-left focus:outline-none cursor-pointer"
         >
+          <img
+            src="/favicon.svg"
+            alt=""
+            className="h-5 w-5 shrink-0 rounded-[5px]"
+          />
           <span className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
-            Songjian Li
+            abcdlsj
           </span>
           <span className="hidden h-3.5 w-px bg-[var(--border-strong)] sm:inline-block" />
           <span className="hidden text-[13px] text-[var(--ink-secondary)] sm:inline-block">
@@ -42,17 +45,6 @@ export function TopBar({
         </button>
 
         <div className="flex items-center gap-2">
-          {/* Quick Command Palette button */}
-          <button
-            type="button"
-            onClick={onOpenPalette}
-            aria-label={lang === 'zh' ? '快速跳转 (⌘K)' : 'Quick jump (⌘K)'}
-            className="hidden h-8 items-center gap-1.5 rounded-lg border hairline bg-[var(--surface)] px-2.5 text-[12px] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] sm:inline-flex cursor-pointer"
-          >
-            <Command className="h-3.5 w-3.5" />
-            <span className="font-mono-tabular text-[11px]">K</span>
-          </button>
-
           {/* Language segmented toggle */}
           <div
             role="group"

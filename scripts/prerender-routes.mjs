@@ -24,7 +24,7 @@ for (const r of routes) {
   const html = baseHtml
     .replace(
       /<title>.*?<\/title>/,
-      `<title>${r.name} — Songjian Li</title>`,
+      `<title>${r.name} — abcdlsj</title>`,
     )
     .replace(
       /<meta\s+name="description"[\s\S]*?\/>/,
@@ -32,7 +32,7 @@ for (const r of routes) {
     )
     .replace(
       /<meta\s+property="og:title"[\s\S]*?\/>/,
-      `<meta property="og:title" content="${r.name} — Songjian Li" />`,
+      `<meta property="og:title" content="${r.name} — abcdlsj" />`,
     )
     .replace(
       /<meta\s+property="og:description"[\s\S]*?\/>/,
