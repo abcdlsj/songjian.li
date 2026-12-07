@@ -104,13 +104,12 @@ export const APPS: AppEntry[] = [
         label: { zh: '时间流写作', en: 'Thought Stream' },
       },
       {
-        src: '/media/shots/quiet/page-light.webp',
-        srcDark: '/media/shots/quiet/page-dark.webp',
-        label: { zh: '长文写作', en: 'Long-form Page' },
+        src: '/media/shots/quiet/heatmap-light.webp',
+        label: { zh: '写作热力图', en: 'Activity Heatmap' },
       },
       {
-        src: '/media/shots/quiet/notes-light.webp',
-        label: { zh: '结构化笔记与子页面', en: 'Pages & Subpages' },
+        src: '/media/shots/quiet/page-peek-light.webp',
+        label: { zh: '长文预览', en: 'Page Peek' },
       },
     ],
   },
