@@ -464,7 +464,7 @@ export const APPS: AppEntry[] = [
     index: '08',
     name: 'Eave',
     repo: 'abcdlsj/eave',
-    version: 'v0.4.0',
+    version: 'v0.4.2',
     category: 'utility',
     platforms: ['macOS'],
     icon: '/media/icons/eave.svg',
@@ -503,14 +503,6 @@ export const APPS: AppEntry[] = [
       },
     ],
     screenshots: [
-      {
-        src: '/media/shots/eave/notch-showcase.webp',
-        label: { zh: '刘海侧翼信号', en: 'Notch Signals' },
-      },
-      {
-        src: '/media/shots/eave/second-row.webp',
-        label: { zh: '悬浮二排菜单栏', en: 'Floating Second Row' },
-      },
       {
         src: '/media/shots/eave/settings.webp',
         label: { zh: '偏好设置', en: 'Settings' },
@@ -576,7 +568,7 @@ export const APPS: AppEntry[] = [
     index: '10',
     name: 'Waystone',
     repo: 'abcdlsj/Waystone',
-    version: 'v0.1.4',
+    version: 'v0.1.5',
     category: 'media',
     platforms: ['macOS', 'Windows', 'iOS', 'Android'],
     icon: '/media/icons/waystone.svg',
@@ -614,32 +606,14 @@ export const APPS: AppEntry[] = [
         },
       },
     ],
-    screenshots: [
-      {
-        src: '/media/shots/waystone/stream-cards.webp',
-        label: { zh: '卡牌串流与热键', en: 'Card Stream & Hotkeys' },
-      },
-      {
-        src: '/media/shots/waystone/panel.webp',
-        label: { zh: '串流控制面板', en: 'Stream Control Panel' },
-      },
-      {
-        src: '/media/shots/waystone/novel.webp',
-        label: { zh: '视觉小说热键预设', en: 'Visual Novel Preset' },
-      },
-      {
-        src: '/media/shots/waystone/home.webp',
-        label: { zh: '主机列表与连接', en: 'Hosts & Status' },
-        fit: 'portrait',
-      },
-    ],
+    screenshots: [],
   },
   {
     slug: 'gauge',
     index: '11',
     name: 'Gauge',
     repo: 'abcdlsj/gauge',
-    version: 'v0.9.10',
+    version: 'v0.9.14',
     category: 'ai-dev',
     platforms: ['macOS'],
     icon: '/media/icons/gauge.svg',
