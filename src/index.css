@@ -3,33 +3,31 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f4f5f7;
-  --surface: #ffffff;
-  --stage: #e9ecef;
-  --stage-hover: #e2e6eb;
-  --ink: #111214;
-  --ink-secondary: #555961;
-  --ink-muted: #848994;
-  --border: rgba(17, 18, 20, 0.08);
-  --border-strong: rgba(17, 18, 20, 0.16);
-  --sheen: rgba(17, 18, 20, 0.045);
-  --accent-bg: #111214;
-  --accent-fg: #f4f5f7;
+  --bg: #ffffff;
+  --surface: #fafafa;
+  --stage: #f4f4f2;
+  --stage-hover: #efefec;
+  --ink: #111111;
+  --ink-secondary: #525252;
+  --ink-muted: #767676;
+  --border: rgba(17, 17, 17, 0.08);
+  --border-strong: rgba(17, 17, 17, 0.18);
+  --accent-bg: #111111;
+  --accent-fg: #ffffff;
 }
 
 .dark {
-  --bg: #0b0c0e;
-  --surface: #131519;
-  --stage: #171a20;
-  --stage-hover: #1d2128;
-  --ink: #f2f3f5;
-  --ink-secondary: #989ea9;
-  --ink-muted: #646a76;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.17);
-  --sheen: rgba(255, 255, 255, 0.055);
-  --accent-bg: #f2f3f5;
-  --accent-fg: #0b0c0e;
+  --bg: #0c0c0c;
+  --surface: #141414;
+  --stage: #171717;
+  --stage-hover: #1d1d1d;
+  --ink: #f3f3f2;
+  --ink-secondary: #a3a3a0;
+  --ink-muted: #737370;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.2);
+  --accent-bg: #f3f3f2;
+  --accent-fg: #0c0c0c;
 }
 
 @layer base {
@@ -37,7 +35,7 @@
     background-color: var(--bg);
     color: var(--ink);
     font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC",
-      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -48,14 +46,18 @@
     margin: 0;
     background-color: var(--bg);
     color: var(--ink);
-    transition: background-color 240ms cubic-bezier(0.22, 1, 0.36, 1),
-      color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: background-color 200ms ease, color 200ms ease;
   }
 
   ::selection {
     background-color: var(--ink);
     color: var(--bg);
   }
+}
+
+.font-display {
+  font-family: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont,
+    "PingFang SC", "Hiragino Sans GB", sans-serif;
 }
 
 .font-mono-tabular {
@@ -72,22 +74,21 @@
   border-color: var(--border-strong);
 }
 
-/* Subtle architectural screenshot framing shadow */
+/* Crisp architectural screenshot framing shadow */
 .shot-shadow {
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.06),
-    0 12px 32px -12px rgba(0, 0, 0, 0.16),
-    0 0 0 1px rgba(17, 18, 20, 0.06);
+    0 1px 2px rgba(0, 0, 0, 0.05),
+    0 10px 28px -12px rgba(0, 0, 0, 0.14),
+    0 0 0 1px rgba(17, 17, 17, 0.06);
 }
 
 .dark .shot-shadow {
   box-shadow:
-    0 1px 2px rgba(0, 0, 0, 0.4),
-    0 18px 40px -14px rgba(0, 0, 0, 0.72),
-    0 0 0 1px rgba(255, 255, 255, 0.09);
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 16px 36px -14px rgba(0, 0, 0, 0.72),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
-/* Scrollbar minimalism */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

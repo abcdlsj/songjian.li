@@ -1,5 +1,4 @@
-import { motion } from 'framer-motion'
-import { Github, Moon, Sun } from 'lucide-react'
+import { ArrowUpRight, Moon, Sun } from 'lucide-react'
 import type { Lang } from '../data/apps'
 
 interface TopBarProps {
@@ -8,7 +7,6 @@ interface TopBarProps {
   theme: 'light' | 'dark'
   onToggleTheme: () => void
   onGoHome: () => void
-  totalCount: number
 }
 
 export function TopBar({
@@ -17,11 +15,10 @@ export function TopBar({
   theme,
   onToggleTheme,
   onGoHome,
-  totalCount,
 }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-40 border-b hairline bg-[var(--bg)]/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-[1200px] items-center justify-between px-5 sm:px-8">
+    <header className="sticky top-0 z-40 border-b hairline bg-[var(--bg)]/90 backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-[1040px] items-center justify-between px-5 sm:px-8">
         <button
           type="button"
           onClick={onGoHome}
@@ -30,74 +27,63 @@ export function TopBar({
           <img
             src="/favicon.svg"
             alt=""
-            className="h-5 w-5 shrink-0 rounded-[5px]"
+            className="h-[18px] w-[18px] shrink-0 rounded-[4px]"
           />
-          <span className="text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+          <span className="font-display text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
             abcdlsj
-          </span>
-          <span className="hidden h-3.5 w-px bg-[var(--border-strong)] sm:inline-block" />
-          <span className="hidden text-[13px] text-[var(--ink-secondary)] sm:inline-block">
-            {lang === 'zh' ? '独立软件作品集' : 'Independent Software'}
-          </span>
-          <span className="font-mono-tabular rounded-full border hairline px-1.5 py-0.5 text-[11px] text-[var(--ink-muted)]">
-            {String(totalCount).padStart(2, '0')}
           </span>
         </button>
 
-        <div className="flex items-center gap-2">
-          {/* Language segmented toggle */}
-          <div
-            role="group"
-            aria-label="Language"
-            className="relative flex h-8 items-center rounded-lg border hairline bg-[var(--surface)] p-0.5 text-[12px]"
-          >
-            {(['zh', 'en'] as const).map((code) => {
-              const active = lang === code
-              return (
-                <button
-                  key={code}
-                  type="button"
-                  onClick={() => onToggleLang(code)}
-                  className={`relative flex h-full items-center justify-center rounded-md px-2.5 font-medium transition-colors cursor-pointer ${
-                    active
-                      ? 'text-[var(--accent-fg)]'
-                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="lang-pill"
-                      transition={{ type: 'spring', stiffness: 460, damping: 36 }}
-                      className="absolute inset-0 rounded-md bg-[var(--accent-bg)]"
-                    />
-                  )}
-                  <span className="relative z-10">{code === 'zh' ? '中' : 'EN'}</span>
-                </button>
-              )
-            })}
+        <nav className="flex items-center gap-5 text-[13px]">
+          <div className="flex items-center gap-1 text-[var(--ink-muted)]" role="group" aria-label="Language">
+            <button
+              type="button"
+              onClick={() => onToggleLang('zh')}
+              className={`px-1 py-0.5 transition-colors cursor-pointer ${
+                lang === 'zh'
+                  ? 'font-medium text-[var(--ink)]'
+                  : 'hover:text-[var(--ink)]'
+              }`}
+            >
+              中文
+            </button>
+            <span className="select-none opacity-40">/</span>
+            <button
+              type="button"
+              onClick={() => onToggleLang('en')}
+              className={`px-1 py-0.5 transition-colors cursor-pointer ${
+                lang === 'en'
+                  ? 'font-medium text-[var(--ink)]'
+                  : 'hover:text-[var(--ink)]'
+              }`}
+            >
+              EN
+            </button>
           </div>
 
-          {/* Theme toggle */}
           <button
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="flex h-8 w-8 items-center justify-center rounded-lg border hairline bg-[var(--surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-colors hover:bg-[var(--stage)] hover:text-[var(--ink)] cursor-pointer"
           >
-            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            {theme === 'dark' ? (
+              <Sun className="h-[15px] w-[15px]" />
+            ) : (
+              <Moon className="h-[15px] w-[15px]" />
+            )}
           </button>
 
-          {/* GitHub */}
           <a
             href="https://github.com/abcdlsj"
             target="_blank"
             rel="noreferrer"
-            aria-label="GitHub"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border hairline bg-[var(--surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+            className="inline-flex items-center gap-1 text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
           >
-            <Github className="h-3.5 w-3.5" />
+            <span>GitHub</span>
+            <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
           </a>
-        </div>
+        </nav>
       </div>
     </header>
   )
