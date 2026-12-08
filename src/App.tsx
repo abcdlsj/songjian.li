@@ -5,9 +5,17 @@ import { TopBar } from './components/TopBar'
 import { WorkCard } from './components/WorkCard'
 import { AppDetail } from './components/AppDetail'
 
-function parseSlugFromPath(pathname: string): string | null {
-  const match = pathname.replace(/\/+$/, '').match(/^\/apps\/([^/]+)$/)
-  return match ? match[1] : null
+function parsePath(pathname: string): { slug: string | null; isLegacy: boolean } {
+  const clean = pathname.replace(/\/+$/, '')
+  const legacyMatch = clean.match(/^\/apps\/([^/]+)$/)
+  if (legacyMatch && getAppBySlug(legacyMatch[1])) {
+    return { slug: legacyMatch[1], isLegacy: true }
+  }
+  const directMatch = clean.match(/^\/([^/]+)$/)
+  if (directMatch && getAppBySlug(directMatch[1])) {
+    return { slug: directMatch[1], isLegacy: false }
+  }
+  return { slug: null, isLegacy: false }
 }
 
 function getInitialLang(): Lang {
@@ -48,8 +56,8 @@ function getInitialView(): 'editorial' | 'index' {
 }
 
 export function App() {
-  const [slug, setSlug] = useState<string | null>(() =>
-    parseSlugFromPath(window.location.pathname),
+  const [slug, setSlug] = useState<string | null>(
+    () => parsePath(window.location.pathname).slug,
   )
   const [lang, setLang] = useState<Lang>(getInitialLang)
   const [theme, setTheme] = useState<'light' | 'dark'>(getInitialTheme)
@@ -64,7 +72,7 @@ export function App() {
   )
 
   const navigate = useCallback((nextSlug: string | null) => {
-    const nextPath = nextSlug ? `/apps/${nextSlug}` : '/'
+    const nextPath = nextSlug ? `/${nextSlug}` : '/'
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, '', nextPath)
     }
@@ -73,8 +81,24 @@ export function App() {
   }, [])
 
   useEffect(() => {
+    const initial = parsePath(window.location.pathname)
+    if (initial.isLegacy && initial.slug) {
+      window.history.replaceState(
+        {},
+        '',
+        `/${initial.slug}${window.location.search}${window.location.hash}`,
+      )
+    }
     function onPopState() {
-      setSlug(parseSlugFromPath(window.location.pathname))
+      const parsed = parsePath(window.location.pathname)
+      if (parsed.isLegacy && parsed.slug) {
+        window.history.replaceState(
+          {},
+          '',
+          `/${parsed.slug}${window.location.search}${window.location.hash}`,
+        )
+      }
+      setSlug(parsed.slug)
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)

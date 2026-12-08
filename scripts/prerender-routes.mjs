@@ -19,8 +19,6 @@ const routes = [
 ]
 
 for (const r of routes) {
-  const dir = path.join(distDir, 'apps', r.slug)
-  fs.mkdirSync(dir, { recursive: true })
   const html = baseHtml
     .replace(
       /<title>.*?<\/title>/,
@@ -38,7 +36,10 @@ for (const r of routes) {
       /<meta\s+property="og:description"[\s\S]*?\/>/,
       `<meta property="og:description" content="${r.desc}" />`,
     )
-  fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8')
+  for (const dir of [path.join(distDir, r.slug), path.join(distDir, 'apps', r.slug)]) {
+    fs.mkdirSync(dir, { recursive: true })
+    fs.writeFileSync(path.join(dir, 'index.html'), html, 'utf8')
+  }
 }
 
 // Cloudflare Pages headers for immutable media & clean caching

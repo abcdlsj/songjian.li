@@ -43,7 +43,7 @@ export function WorkCard({
   if (view === 'index') {
     return (
       <a
-        href={`/apps/${app.slug}`}
+        href={`/${app.slug}`}
         onClick={handleNavigate}
         className="group grid grid-cols-[auto_1fr_auto] items-baseline gap-x-4 gap-y-1.5 border-b hairline py-4 transition-colors hover:bg-[var(--surface)] sm:grid-cols-[24px_28px_142px_1fr_auto] sm:items-center sm:px-3 sm:-mx-3 sm:rounded-lg sm:border-b"
       >
@@ -103,7 +103,7 @@ export function WorkCard({
               <div className="min-w-0">
                 <div className="flex items-baseline gap-2.5">
                   <a
-                    href={`/apps/${app.slug}`}
+                    href={`/${app.slug}`}
                     onClick={handleNavigate}
                     className="font-display text-[20px] font-semibold tracking-[-0.025em] text-[var(--ink)] transition-opacity hover:opacity-75"
                   >
@@ -128,7 +128,7 @@ export function WorkCard({
           {/* Quiet metadata & actions */}
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-[13px]">
             <a
-              href={`/apps/${app.slug}`}
+              href={`/${app.slug}`}
               onClick={handleNavigate}
               className="group/link inline-flex items-center gap-1.5 font-medium text-[var(--ink)]"
             >
@@ -155,7 +155,7 @@ export function WorkCard({
         {/* Right: Clean Screenshot Stage (or intentional spec sheet if no screenshot) */}
         {shotSrc ? (
           <a
-            href={`/apps/${app.slug}`}
+            href={`/${app.slug}`}
             onClick={handleNavigate}
             className="group block overflow-hidden rounded-xl border hairline bg-[var(--stage)] transition-colors duration-200 hover:bg-[var(--stage-hover)] focus:outline-none"
           >
