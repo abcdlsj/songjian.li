@@ -7,8 +7,8 @@
   },
   "routes": [
     {
-      "pattern": "songjian.li",
-      "custom_domain": true
+      "pattern": "songjian.li/*",
+      "zone_name": "songjian.li"
     },
     {
       "pattern": "apps.songjian.li",
