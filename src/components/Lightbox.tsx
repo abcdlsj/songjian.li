@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronLeft, ChevronRight, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, X } from './Icons'
 
 interface LightboxProps {
   images: { src: string; caption: string }[]
@@ -40,17 +40,19 @@ export function Lightbox({ images, activeIndex, onClose, onChange }: LightboxPro
         >
           <button
             type="button"
+            data-kubai-trigger
             onClick={onClose}
             aria-label="Close"
             className="absolute top-5 right-5 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-white/20 cursor-pointer"
           >
-            <X className="h-5 w-5" />
+            <X size={20} strokeWidth={1.8} trigger="parent" />
           </button>
 
           {images.length > 1 && (
             <>
               <button
                 type="button"
+                data-kubai-trigger
                 onClick={(e) => {
                   e.stopPropagation()
                   onChange((activeIndex - 1 + images.length) % images.length)
@@ -58,10 +60,11 @@ export function Lightbox({ images, activeIndex, onClose, onChange }: LightboxPro
                 aria-label="Previous screenshot"
                 className="absolute left-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-white/20 sm:left-6 cursor-pointer"
               >
-                <ChevronLeft className="h-5 w-5" />
+                <ChevronLeft size={20} strokeWidth={1.8} trigger="parent" />
               </button>
               <button
                 type="button"
+                data-kubai-trigger
                 onClick={(e) => {
                   e.stopPropagation()
                   onChange((activeIndex + 1) % images.length)
@@ -69,7 +72,7 @@ export function Lightbox({ images, activeIndex, onClose, onChange }: LightboxPro
                 aria-label="Next screenshot"
                 className="absolute right-4 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/90 transition-colors hover:bg-white/20 sm:right-6 cursor-pointer"
               >
-                <ChevronRight className="h-5 w-5" />
+                <ChevronRight size={20} strokeWidth={1.8} trigger="parent" />
               </button>
             </>
           )}

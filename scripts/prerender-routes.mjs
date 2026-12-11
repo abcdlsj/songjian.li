@@ -7,6 +7,7 @@ const baseHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8')
 const routes = [
   { slug: 'quiet', name: 'Quiet', desc: 'A local-first writing and knowledge space for Markdown files on your disk.' },
   { slug: 'sumi', name: 'Sumi', desc: 'A self-hosted collaboration space where humans and persistent AI agents work side by side.' },
+  { slug: 'warren', name: 'Warren', desc: 'A headless-first workbench that keeps terminals, agent sessions, and embedded code editing alive on one durable Host.' },
   { slug: 'beck', name: 'Beck', desc: 'A local-first, plain-text, zero-noise keyboard command palette for macOS.' },
   { slug: 'kip', name: 'Kip', desc: 'A quiet desktop coding assistant with explicit file-approval boundaries.' },
   { slug: 'gaze', name: 'Gaze', desc: 'An instant screenshot, scrolling capture, and in-place annotation tool.' },
@@ -22,7 +23,7 @@ for (const r of routes) {
   const html = baseHtml
     .replace(
       /<title>.*?<\/title>/,
-      `<title>${r.name} — abcdlsj</title>`,
+      `<title>${r.name} — Songjian Li</title>`,
     )
     .replace(
       /<meta\s+name="description"[\s\S]*?\/>/,
@@ -30,7 +31,7 @@ for (const r of routes) {
     )
     .replace(
       /<meta\s+property="og:title"[\s\S]*?\/>/,
-      `<meta property="og:title" content="${r.name} — abcdlsj" />`,
+      `<meta property="og:title" content="${r.name} — Songjian Li" />`,
     )
     .replace(
       /<meta\s+property="og:description"[\s\S]*?\/>/,

@@ -7,6 +7,10 @@
   },
   "routes": [
     {
+      "pattern": "songjian.li",
+      "custom_domain": true
+    },
+    {
       "pattern": "apps.songjian.li",
       "custom_domain": true
     }

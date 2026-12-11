@@ -5,31 +5,32 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>abcdlsj — Independent Software</title>
+    <title>Songjian Li</title>
     <meta
       name="description"
-      content="Independent desktop and mobile software crafted by abcdlsj: Quiet, Sumi, Beck, Kip, Gaze, Zoet, Lull, Eave, Hark, Waystone, Gauge."
+      content="Independent apps and games crafted by Songjian Li (@abcdlsj)."
     />
-    <meta property="og:title" content="abcdlsj — Independent Software" />
+    <meta property="og:title" content="Songjian Li" />
     <meta
       property="og:description"
-      content="Eleven independent apps built for focus, speed, and local ownership."
+      content="Independent apps and games crafted by Songjian Li (@abcdlsj)."
     />
     <meta property="og:type" content="website" />
-    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0C0C0C" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#FAFAFA" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#080808" media="(prefers-color-scheme: dark)" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
     <script>
       (function () {
         try {
+          var q = new URLSearchParams(window.location.search).get('theme');
           var saved = localStorage.getItem('sj-theme');
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var theme = saved || (prefersDark ? 'dark' : 'light');
+          var theme = q === 'dark' || q === 'light' ? q : saved || (prefersDark ? 'dark' : 'light');
           if (theme === 'dark') document.documentElement.classList.add('dark');
         } catch (e) {}
       })();

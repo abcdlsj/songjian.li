@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Check,
   Copy,
-  Maximize2,
-} from 'lucide-react'
+  Maximize,
+} from './Icons'
 import { APPS, type AppEntry, type Lang } from '../data/apps'
 import { resolveShotSrc } from './WorkCard'
 import { Lightbox } from './Lightbox'
@@ -18,6 +19,8 @@ interface AppDetailProps {
   onBack: () => void
   onSelectApp: (slug: string) => void
 }
+
+const EASE_QUINT = [0.22, 1, 0.36, 1] as const
 
 export function AppDetail({
   app,
@@ -80,38 +83,46 @@ export function AppDetail({
   }
 
   return (
-    <article className="mx-auto max-w-[900px] px-5 pt-8 pb-24 sm:px-8 sm:pt-12">
+    <motion.article
+      initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
+      animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      transition={{ duration: 0.52, ease: EASE_QUINT }}
+      className="relative z-10 mx-auto max-w-[900px] px-5 pt-8 pb-24 sm:px-8 sm:pt-12"
+    >
       {/* Navigation strip */}
       <div className="mb-10 flex items-center justify-between gap-4 text-[13px]">
         <button
           type="button"
+          data-kubai-trigger
           onClick={onBack}
           className="group inline-flex items-center gap-1.5 text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)] cursor-pointer"
         >
-          <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
-          <span>{lang === 'zh' ? '全部软件' : 'All Software'}</span>
+          <ArrowLeft size={14} strokeWidth={1.8} trigger="parent" />
+          <span>{lang === 'zh' ? '全部软件' : 'All Apps'}</span>
         </button>
 
         <div className="flex items-center gap-4 text-[var(--ink-muted)]">
           <span className="font-mono-tabular text-[12px]">
             {app.index} / {String(APPS.length).padStart(2, '0')}
           </span>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <button
               type="button"
+              data-kubai-trigger
               onClick={() => onSelectApp(prevApp.slug)}
               title={`${prevApp.name} ([)`}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-colors hover:bg-[var(--stage)] hover:text-[var(--ink)] cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--ink-secondary)] transition-all hover:bg-[var(--wash)] hover:text-[var(--ink)] active:scale-90 cursor-pointer"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft size={14} strokeWidth={1.8} trigger="parent" />
             </button>
             <button
               type="button"
+              data-kubai-trigger
               onClick={() => onSelectApp(nextApp.slug)}
               title={`${nextApp.name} (])`}
-              className="flex h-7 w-7 items-center justify-center rounded-md text-[var(--ink-secondary)] transition-colors hover:bg-[var(--stage)] hover:text-[var(--ink)] cursor-pointer"
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-[var(--ink-secondary)] transition-all hover:bg-[var(--wash)] hover:text-[var(--ink)] active:scale-90 cursor-pointer"
             >
-              <ArrowRight className="h-3.5 w-3.5" />
+              <ArrowRight size={14} strokeWidth={1.8} trigger="parent" />
             </button>
           </div>
         </div>
@@ -124,18 +135,18 @@ export function AppDetail({
             <img
               src={app.icon}
               alt={app.name}
-              className="h-14 w-14 shrink-0 rounded-[14px] border hairline object-cover"
+              className="h-14 w-14 shrink-0 rounded-[14px] object-cover shadow-[0_3px_10px_rgba(0,0,0,0.16)] dark:shadow-[0_6px_18px_rgba(0,0,0,0.62)]"
             />
             <div className="space-y-1">
               <div className="flex flex-wrap items-baseline gap-2.5">
-                <h1 className="font-display text-[30px] leading-tight font-semibold tracking-[-0.03em] text-[var(--ink)] sm:text-[36px]">
+                <h1 className="font-display text-[32px] leading-tight font-medium tracking-[-0.04em] text-[var(--ink)] sm:text-[38px]">
                   {app.name}
                 </h1>
                 <span className="font-mono-tabular text-[13px] text-[var(--ink-muted)]">
                   {app.version}
                 </span>
               </div>
-              <p className="text-[13px] text-[var(--ink-muted)]">
+              <p className="font-mono-tabular text-[12.5px] text-[var(--ink-muted)]">
                 {app.platforms.join(' · ')}
               </p>
             </div>
@@ -146,54 +157,77 @@ export function AppDetail({
               href={`https://github.com/${app.repo}`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[var(--accent-bg)] px-4 text-[13px] font-medium text-[var(--accent-fg)] transition-opacity hover:opacity-85"
+              data-kubai-trigger
+              className="group inline-flex h-9 items-center gap-1.5 rounded-[10px] bg-[var(--accent-bg)] px-4 text-[13px] font-medium text-[var(--accent-fg)] transition-all hover:opacity-88 active:scale-[0.97]"
             >
               <span>GitHub</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
+              <ArrowUpRight size={14} strokeWidth={1.8} trigger="parent" />
             </a>
             <a
               href={`https://github.com/${app.repo}/releases/latest`}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border hairline-strong px-3.5 text-[13px] font-medium text-[var(--ink)] transition-colors hover:bg-[var(--stage)]"
+              data-kubai-trigger
+              className="group inline-flex h-9 items-center gap-1.5 rounded-[10px] border hairline-strong px-3.5 text-[13px] font-medium text-[var(--ink)] transition-all hover:bg-[var(--wash)] active:scale-[0.97]"
             >
-              <span>{lang === 'zh' ? '下载最新版本' : 'Latest Release'}</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-[var(--ink-muted)]" />
+              <span>{lang === 'zh' ? '最新版本' : 'Latest Release'}</span>
+              <ArrowUpRight
+                size={14}
+                strokeWidth={1.8}
+                trigger="parent"
+                className="text-[var(--ink-muted)] transition-colors duration-200 group-hover:text-[var(--ink)]"
+              />
             </a>
           </div>
         </div>
 
-        <p className="max-w-[66ch] text-[16.5px] leading-[1.78] text-[var(--ink-secondary)] sm:text-[17.5px]">
+        <p className="max-w-[66ch] text-[16px] leading-[1.78] text-[var(--ink-secondary)] sm:text-[17px]">
           {app.summary[lang]}
         </p>
 
-        {/* Clean Homebrew install bar */}
+        {/* Clean Homebrew install bar with animated check */}
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
             type="button"
+            data-kubai-trigger
             onClick={handleCopyBrew}
-            className="group inline-flex max-w-full items-center gap-3 rounded-lg border hairline bg-[var(--surface)] px-3.5 py-2 text-left transition-colors hover:border-[var(--border-strong)] cursor-pointer"
+            className="group inline-flex max-w-full items-center gap-3 rounded-[11px] border hairline bg-[var(--surface)] px-3.5 py-2 text-left shadow-[inset_0_1px_0_var(--inner-highlight)] transition-all hover:border-[var(--border-strong)] active:scale-[0.99] cursor-pointer"
           >
             <code className="font-mono-tabular truncate text-[12.5px] text-[var(--ink)]">
               <span className="mr-2 select-none text-[var(--ink-muted)]">$</span>
               {brewCmd}
             </code>
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)]">
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)]">
+              <Copy
+                size={14}
+                strokeWidth={1.8}
+                trigger="parent"
+                className={`absolute transition-all duration-200 ${
+                  copied ? 'scale-50 opacity-0' : 'scale-100 opacity-100'
+                }`}
+              />
+              <Check
+                size={14}
+                strokeWidth={1.8}
+                trigger="none"
+                className={`absolute text-[var(--check-color)] transition-all duration-200 ${
+                  copied ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
+                }`}
+              />
             </span>
           </button>
           {copied && (
-            <span className="text-[12.5px] text-[var(--ink-muted)]">
-              {lang === 'zh' ? '已复制命令' : 'Copied'}
+            <span className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+              {lang === 'zh' ? '已复制' : 'Copied'}
             </span>
           )}
         </div>
       </header>
 
-      {/* Primary HD Screenshot Stage (omitted cleanly when no screenshots) */}
+      {/* Primary HD Screenshot Stage with blur crossfade */}
       {activeShot && (
         <section className="mb-14 space-y-3">
-          <div className="group relative overflow-hidden rounded-xl border hairline bg-[var(--stage)]">
+          <div className="group relative overflow-hidden rounded-2xl border hairline bg-[var(--stage)] shadow-[inset_0_1px_0_var(--inner-highlight)]">
             <div
               onClick={() => setLightboxIdx(shotIdx)}
               className={`flex w-full cursor-zoom-in items-center justify-center p-5 sm:p-8 ${
@@ -202,30 +236,36 @@ export function AppDetail({
                   : 'aspect-[16/10]'
               }`}
             >
-              <img
-                key={activeShot.src}
-                src={activeShot.src}
-                alt={`${app.name} — ${activeShot.caption}`}
-                className={`shot-shadow rounded-md object-contain ${
-                  activeShot.fit === 'portrait'
-                    ? 'h-full w-auto max-w-full'
-                    : 'max-h-full max-w-full'
-                }`}
-              />
+              <AnimatePresence mode="wait">
+                <motion.img
+                  key={activeShot.src}
+                  src={activeShot.src}
+                  alt={`${app.name} — ${activeShot.caption}`}
+                  initial={{ opacity: 0, scale: 0.985, filter: 'blur(4px)' }}
+                  animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, scale: 0.985, filter: 'blur(4px)' }}
+                  transition={{ duration: 0.28, ease: EASE_QUINT }}
+                  className={`shot-shadow rounded-lg object-contain ${
+                    activeShot.fit === 'portrait'
+                      ? 'h-full w-auto max-w-full'
+                      : 'max-h-full max-w-full'
+                  }`}
+                />
+              </AnimatePresence>
             </div>
 
             <button
               type="button"
+              data-kubai-trigger
               onClick={() => setLightboxIdx(shotIdx)}
               aria-label={lang === 'zh' ? '全屏查看原图' : 'View full size'}
-              className="absolute right-4 bottom-4 flex h-8 items-center gap-1.5 rounded-md border hairline bg-[var(--bg)]/90 px-2.5 text-[12px] text-[var(--ink-secondary)] opacity-0 backdrop-blur-sm transition-opacity duration-150 group-hover:opacity-100 hover:text-[var(--ink)] cursor-pointer"
+              className="absolute right-4 bottom-4 flex h-8 items-center gap-1.5 rounded-lg border hairline bg-[var(--dock-bg)] px-2.5 text-[12px] text-[var(--ink-secondary)] opacity-0 backdrop-blur-md transition-all duration-200 group-hover:opacity-100 hover:text-[var(--ink)] cursor-pointer"
             >
-              <Maximize2 className="h-3.5 w-3.5" />
-              <span>{lang === 'zh' ? '放大查看' : 'Zoom'}</span>
+              <Maximize size={14} strokeWidth={1.8} trigger="parent" />
+              <span>{lang === 'zh' ? '放大' : 'Zoom'}</span>
             </button>
           </div>
 
-          {/* Editorial underline tabs for multi-view screenshots */}
           {resolvedImages.length > 1 && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-b hairline">
               <div className="flex flex-wrap items-center gap-5">
@@ -244,7 +284,11 @@ export function AppDetail({
                     >
                       {img.caption}
                       {active && (
-                        <span className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-[var(--ink)]" />
+                        <motion.span
+                          layoutId="shot-tab-indicator"
+                          transition={{ type: 'spring', stiffness: 460, damping: 36 }}
+                          className="absolute right-0 bottom-0 left-0 h-[1.5px] bg-[var(--ink)]"
+                        />
                       )}
                     </button>
                   )
@@ -261,7 +305,7 @@ export function AppDetail({
       {/* Capabilities & Unboxed Technical Specs */}
       <section className="mb-16 grid gap-12 border-t hairline pt-10 md:grid-cols-[1.45fr_1fr]">
         <div className="space-y-7">
-          <h2 className="font-mono-tabular text-[11.5px] font-medium tracking-[0.1em] uppercase text-[var(--ink-muted)]">
+          <h2 className="font-mono-tabular text-[11px] font-medium tracking-[0.1em] uppercase text-[var(--ink-muted)]">
             {lang === 'zh' ? '核心能力' : 'Capabilities'}
           </h2>
           <div className="space-y-6">
@@ -271,7 +315,7 @@ export function AppDetail({
                   {String(i + 1).padStart(2, '0')}
                 </span>
                 <div className="space-y-1.5">
-                  <h3 className="text-[15.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+                  <h3 className="font-display text-[15.5px] font-medium tracking-[-0.015em] text-[var(--ink)]">
                     {feat.title[lang]}
                   </h3>
                   <p className="text-[14.5px] leading-[1.72] text-[var(--ink-secondary)]">
@@ -284,7 +328,7 @@ export function AppDetail({
         </div>
 
         <aside className="space-y-6">
-          <h2 className="font-mono-tabular text-[11.5px] font-medium tracking-[0.1em] uppercase text-[var(--ink-muted)]">
+          <h2 className="font-mono-tabular text-[11px] font-medium tracking-[0.1em] uppercase text-[var(--ink-muted)]">
             {lang === 'zh' ? '规格信息' : 'Specifications'}
           </h2>
           <dl className="divide-y divide-[var(--border)] border-t border-b hairline text-[13.5px]">
@@ -331,35 +375,37 @@ export function AppDetail({
         </aside>
       </section>
 
-      {/* Clean Editorial Previous / Next Footer */}
+      {/* Clean Previous / Next Footer */}
       <nav
         aria-label="Adjacent works"
         className="grid grid-cols-2 gap-6 border-t hairline pt-8"
       >
         <button
           type="button"
+          data-kubai-trigger
           onClick={() => onSelectApp(prevApp.slug)}
           className="group flex flex-col items-start gap-1 text-left cursor-pointer"
         >
           <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)]">
-            <ArrowLeft className="h-3.5 w-3.5 transition-transform group-hover:-translate-x-0.5" />
+            <ArrowLeft size={14} strokeWidth={1.8} trigger="parent" />
             <span>{lang === 'zh' ? '上一个' : 'Previous'}</span>
           </span>
-          <span className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+          <span className="font-display text-[17px] font-medium tracking-[-0.025em] text-[var(--ink)]">
             {prevApp.name}
           </span>
         </button>
 
         <button
           type="button"
+          data-kubai-trigger
           onClick={() => onSelectApp(nextApp.slug)}
           className="group flex flex-col items-end gap-1 text-right cursor-pointer"
         >
           <span className="inline-flex items-center gap-1.5 text-[12px] text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)]">
             <span>{lang === 'zh' ? '下一个' : 'Next'}</span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight size={14} strokeWidth={1.8} trigger="parent" />
           </span>
-          <span className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)]">
+          <span className="font-display text-[17px] font-medium tracking-[-0.025em] text-[var(--ink)]">
             {nextApp.name}
           </span>
         </button>
@@ -371,6 +417,6 @@ export function AppDetail({
         onClose={() => setLightboxIdx(null)}
         onChange={setLightboxIdx}
       />
-    </article>
+    </motion.article>
   )
 }
