@@ -235,7 +235,7 @@ export const APPS: AppEntry[] = [
     index: '04',
     name: 'Beck',
     repo: 'abcdlsj/beck',
-    version: 'v0.4.11',
+    version: 'v0.4.12',
     category: 'utility',
     platforms: ['macOS'],
     icon: '/media/icons/beck.svg',
@@ -275,15 +275,18 @@ export const APPS: AppEntry[] = [
     ],
     screenshots: [
       {
-        src: '/media/shots/beck/main.webp',
+        src: '/media/shots/beck/main.webp?v=2',
+        srcZh: '/media/shots/beck/main-zh.webp?v=2',
         label: { zh: '命令面板', en: 'Command Palette' },
       },
       {
-        src: '/media/shots/beck/calc.webp',
+        src: '/media/shots/beck/calc.webp?v=2',
+        srcZh: '/media/shots/beck/calc-zh.webp?v=2',
         label: { zh: '即时计算', en: 'Live Calculator' },
       },
       {
-        src: '/media/shots/beck/clip.webp',
+        src: '/media/shots/beck/clip.webp?v=2',
+        srcZh: '/media/shots/beck/clip-zh.webp?v=2',
         label: { zh: '剪贴板历史', en: 'Clipboard History' },
       },
     ],
@@ -333,12 +336,12 @@ export const APPS: AppEntry[] = [
     ],
     screenshots: [
       {
-        src: '/media/shots/kip/thread-light.webp',
-        srcDark: '/media/shots/kip/thread-dark.webp',
+        src: '/media/shots/kip/thread-light.webp?v=2',
+        srcDark: '/media/shots/kip/thread-dark.webp?v=2',
         label: { zh: '专注对话', en: 'Focus Thread' },
       },
       {
-        src: '/media/shots/kip/approval-light.webp',
+        src: '/media/shots/kip/approval-light.webp?v=2',
         label: { zh: '行内 Diff 审批', en: 'Inline Approval' },
       },
     ],
@@ -388,17 +391,17 @@ export const APPS: AppEntry[] = [
     ],
     screenshots: [
       {
+        src: '/media/shots/gaze/inplace-annotate.webp?v=2',
+        label: { zh: '原生原位标注', en: 'Native In-Place Annotation' },
+      },
+      {
+        src: '/media/shots/gaze/preferences.webp?v=2',
+        srcDark: '/media/shots/gaze/preferences-dark.webp?v=2',
+        label: { zh: '原生偏好设置', en: 'Native Settings' },
+      },
+      {
         src: '/media/shots/gaze/editor-hero.webp',
         label: { zh: '标注编辑器', en: 'Canvas Editor' },
-      },
-      {
-        src: '/media/shots/gaze/inplace-annotate.webp',
-        label: { zh: '原位标注', en: 'In-place Annotation' },
-      },
-      {
-        src: '/media/shots/gaze/preferences.webp',
-        srcDark: '/media/shots/gaze/preferences-dark.webp',
-        label: { zh: '原生偏好设置', en: 'Native Settings' },
       },
     ],
   },
@@ -450,6 +453,14 @@ export const APPS: AppEntry[] = [
         src: '/media/shots/zoet/home.webp',
         label: { zh: 'Pure Glass 影院首页', en: 'Pure Glass Cinema Home' },
       },
+      {
+        src: '/media/shots/zoet/emby-detail.webp',
+        label: { zh: '影片详情与音轨选择', en: 'Item Detail & Track Picker' },
+      },
+      {
+        src: '/media/shots/zoet/plugins.webp',
+        label: { zh: '沙盒化媒体源管理', en: 'Sandboxed Media Sources' },
+      },
     ],
   },
   {
@@ -457,7 +468,7 @@ export const APPS: AppEntry[] = [
     index: '08',
     name: 'Lull',
     repo: 'abcdlsj/lull',
-    version: 'v0.4.7',
+    version: 'v0.4.8',
     category: 'utility',
     platforms: ['macOS'],
     icon: '/media/icons/lull.svg',
@@ -497,17 +508,21 @@ export const APPS: AppEntry[] = [
     ],
     screenshots: [
       {
-        src: '/media/shots/lull/main.webp',
-        label: { zh: '节律总览', en: 'Rhythm Overview' },
-      },
-      {
-        src: '/media/shots/lull/shield.webp',
-        label: { zh: '护眼色温', en: 'Screen Shield' },
-      },
-      {
-        src: '/media/shots/lull/break.webp',
-        srcZh: '/media/shots/lull/break-zh.webp',
+        src: '/media/shots/lull/break.webp?v=2',
+        srcZh: '/media/shots/lull/break-zh.webp?v=2',
         label: { zh: '远眺光潮休息幕布', en: 'Peripheral Tide Break' },
+      },
+      {
+        src: '/media/shots/lull/rhythm.webp?v=2',
+        srcZh: '/media/shots/lull/rhythm-zh.webp?v=2',
+        label: { zh: '节律设置', en: 'Rhythm Settings' },
+        fit: 'portrait',
+      },
+      {
+        src: '/media/shots/lull/shield.webp?v=2',
+        srcZh: '/media/shots/lull/shield-zh.webp?v=2',
+        label: { zh: '静默护盾', en: 'Auto-Silence Shield' },
+        fit: 'portrait',
       },
     ],
   },
