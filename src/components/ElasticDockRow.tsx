@@ -16,6 +16,7 @@ export interface DockShelfItem {
   url: string
   src: string
   pixel?: boolean
+  objectPosition?: string
   isApp: boolean
   collectionItems?: DockCollectionEntry[]
 }
@@ -663,6 +664,7 @@ export const ElasticDockRow = forwardRef<ElasticDockRowHandle, ElasticDockRowPro
                     src={item.src}
                     alt={item.name}
                     draggable={false}
+                    style={item.objectPosition ? { objectPosition: item.objectPosition } : undefined}
                     className={
                       item.isApp
                         ? 'pointer-events-none block h-[44px] w-[44px] rounded-[10.5px] drop-shadow-[0_2px_5px_rgba(0,0,0,0.14)] dark:drop-shadow-[0_4px_10px_rgba(0,0,0,0.58)]'

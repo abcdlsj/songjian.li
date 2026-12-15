@@ -81,6 +81,7 @@ export function PersonalHome({
         url: g.url,
         src: g.thumb,
         pixel: g.pixel,
+        objectPosition: g.objectPosition,
         isApp: false,
       })),
       {
