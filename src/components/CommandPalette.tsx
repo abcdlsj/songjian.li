@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  Calendar,
   Gamepad,
   GitBranch,
   Home,
@@ -82,6 +83,18 @@ export function CommandPalette({
         sub: 'blog.songjian.li',
         iconNode: <Pen size={15} strokeWidth={1.8} trigger="parent" />,
         run: () => window.open('https://blog.songjian.li', '_blank', 'noreferrer'),
+      },
+      {
+        id: 'wrapped-2026',
+        title: '2026 Wrapped',
+        sub: 'songjian.li/wrapped/2026',
+        iconNode: <Calendar size={15} strokeWidth={1.8} trigger="parent" />,
+        run: () => {
+          window.location.href =
+            window.location.hostname === 'apps.songjian.li'
+              ? 'https://songjian.li/wrapped/2026/'
+              : '/wrapped/2026/'
+        },
       },
       {
         id: 'github',

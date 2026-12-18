@@ -1,6 +1,7 @@
 export { default as ArrowLeft } from 'kubai-icons-react/line/icons/arrow-left'
 export { default as ArrowRight } from 'kubai-icons-react/line/icons/arrow-right'
 export { default as ArrowUpRight } from 'kubai-icons-react/line/icons/arrow-up-right'
+export { default as Calendar } from 'kubai-icons-react/line/icons/calendar'
 export { default as Check } from 'kubai-icons-react/line/icons/check'
 export { default as ChevronLeft } from 'kubai-icons-react/line/icons/chevron-left'
 export { default as ChevronRight } from 'kubai-icons-react/line/icons/chevron-right'

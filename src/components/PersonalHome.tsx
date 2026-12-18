@@ -434,6 +434,23 @@ export function PersonalHome({
               </a>
 
               <a
+                href="/wrapped/2026/"
+                data-kubai-trigger
+                onMouseEnter={(e) => onNavEnter(e.currentTarget)}
+                onPointerMove={onNavMagnetMove}
+                onPointerLeave={onNavMagnetLeave}
+                className="group relative z-[1] inline-flex items-center gap-[5px] rounded-[10px] px-[13px] py-2 text-[14px] font-[450] tracking-[-0.01em] tabular-nums text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
+              >
+                <span>2026</span>
+                <ArrowUpRight
+                  size={13}
+                  strokeWidth={1.8}
+                  trigger="parent"
+                  className="opacity-55 transition-opacity duration-200 group-hover:opacity-100"
+                />
+              </a>
+
+              <a
                 href="https://github.com/abcdlsj"
                 target="_blank"
                 rel="noreferrer"
