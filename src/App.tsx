@@ -360,7 +360,6 @@ export function App() {
           }}
           onOpenSelfHosted={navigateSelfHosted}
           onOpenAppSlug={(s) => navigateApp(s)}
-          onOpenCmd={() => setCmdOpen(true)}
           onCopyEmail={handleCopyEmail}
           emailCopied={emailCopied}
         />

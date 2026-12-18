@@ -1,13 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUpRight, Check, Mail, Moon, Search, Sun } from './Icons'
+import { useMemo, useRef } from 'react'
+import { ArrowUpRight, Check, Moon, Sun } from './Icons'
 import { BrandMark } from './BrandMark'
-import { DESKTOP_APPS, SELF_HOSTED_APPS } from '../data/apps'
+import { DESKTOP_APPS, SELF_HOSTED_APPS, type AppEntry } from '../data/apps'
 import { MAIN_GAMES, PIXEL_SKETCHES } from '../data/games'
 import type { Theme } from '../lib/theme'
-import { DotMatrixCanvas, triggerDotRipple } from './DotMatrixCanvas'
-import { ElasticDockRow, type DockShelfItem, type ElasticDockRowHandle } from './ElasticDockRow'
 
-const TITLE_CHARS = Array.from('Songjian Li')
+const FEATURED_DESKTOP_SLUGS = ['quiet', 'sumi', 'warren', 'beck'] as const
+const FEATURED_SELF_HOSTED_SLUGS = ['vireo', 'rssy', 'cupola', 'weft'] as const
+
+const SHORT_DESC: Record<string, string> = {
+  quiet: 'Local-first Markdown writing & knowledge space',
+  sumi: 'Self-hosted workspace where humans and AI agents collaborate',
+  warren: 'Headless-first workbench for terminals and agent sessions',
+  beck: 'Plain-text, zero-noise keyboard command palette for macOS',
+  vireo: 'Personal AI agent with isolated threads and persistent memory',
+  rssy: 'Dual-stream RSS reader pairing Following and Buzzing feeds',
+  cupola: 'Linux fleet monitor for hosts, containers, and AI agents',
+  weft: 'Multi-host proxy node and revocable subscription weaver',
+}
 
 interface PersonalHomeProps {
   theme: Theme
@@ -15,9 +25,16 @@ interface PersonalHomeProps {
   onOpenApps: () => void
   onOpenSelfHosted: () => void
   onOpenAppSlug: (slug: string) => void
-  onOpenCmd: () => void
   onCopyEmail: () => void
   emailCopied: boolean
+}
+
+function splitFeatured(list: AppEntry[], slugs: readonly string[]) {
+  const map = new Map(list.map((a) => [a.slug, a]))
+  const featured = slugs.map((s) => map.get(s)).filter((a): a is AppEntry => Boolean(a))
+  const featuredSet = new Set(slugs)
+  const rest = list.filter((a) => !featuredSet.has(a.slug))
+  return { featured, rest }
 }
 
 export function PersonalHome({
@@ -26,522 +43,416 @@ export function PersonalHome({
   onOpenApps,
   onOpenSelfHosted,
   onOpenAppSlug,
-  onOpenCmd,
   onCopyEmail,
   emailCopied,
 }: PersonalHomeProps) {
-  const [entered, setEntered] = useState(false)
-  const [settledChars, setSettledChars] = useState(false)
-
   const themeBtnRef = useRef<HTMLButtonElement | null>(null)
-  const wordmarkRef = useRef<HTMLHeadingElement | null>(null)
-  const charRefs = useRef<(HTMLSpanElement | null)[]>([])
-  const appsRowRef = useRef<ElasticDockRowHandle | null>(null)
-  const selfHostedRowRef = useRef<ElasticDockRowHandle | null>(null)
-  const gamesRowRef = useRef<ElasticDockRowHandle | null>(null)
 
-  // Nav magnetic spring refs
-  const navStripRef = useRef<HTMLElement | null>(null)
-  const navPillRef = useRef<HTMLDivElement | null>(null)
-  const navSpringRef = useRef({
-    x: 0,
-    vx: 0,
-    tx: 0,
-    y: 0,
-    vy: 0,
-    ty: 0,
-    w: 0,
-    vw: 0,
-    tw: 0,
-    h: 0,
-    vh: 0,
-    th: 0,
-    op: 0,
-    top: 0,
-    seeded: false,
-    raf: null as number | null,
-    last: 0,
-  })
-
-  const appItems = useMemo<DockShelfItem[]>(
-    () =>
-      DESKTOP_APPS.map((a) => ({
-        slug: a.slug,
-        name: a.name,
-        url: `https://apps.songjian.li/${a.slug}`,
-        src: a.icon,
-        pixel: false,
-        isApp: true,
-      })),
+  const desktop = useMemo(
+    () => splitFeatured(DESKTOP_APPS, FEATURED_DESKTOP_SLUGS),
     [],
   )
-
-  const selfHostedItems = useMemo<DockShelfItem[]>(
-    () =>
-      SELF_HOSTED_APPS.map((a) => ({
-        slug: a.slug,
-        name: a.name,
-        url: `https://apps.songjian.li/${a.slug}`,
-        src: a.icon,
-        pixel: false,
-        isApp: true,
-      })),
+  const selfHosted = useMemo(
+    () => splitFeatured(SELF_HOSTED_APPS, FEATURED_SELF_HOSTED_SLUGS),
     [],
   )
-
-  const gameItems = useMemo<DockShelfItem[]>(
-    () => [
-      ...MAIN_GAMES.map((g) => ({
-        slug: g.slug,
-        name: g.name,
-        url: g.url,
-        src: g.thumb,
-        pixel: g.pixel,
-        objectPosition: g.objectPosition,
-        isApp: false,
-      })),
-      {
-        slug: 'pixel-sketches',
-        name: 'Pixel Sketches · 3',
-        url: 'https://games.songjian.li',
-        src: PIXEL_SKETCHES[0].thumb,
-        pixel: true,
-        isApp: false,
-        collectionItems: PIXEL_SKETCHES.map((g) => ({
-          slug: g.slug,
-          name: g.name,
-          url: g.url,
-          src: g.thumb,
-          pixel: g.pixel,
-        })),
-      },
-    ],
-    [],
-  )
-
-  // Initial entrance + replay
-  const triggerEntrance = useCallback(() => {
-    setEntered(false)
-    setSettledChars(false)
-    const raf = requestAnimationFrame(() => {
-      requestAnimationFrame(() => setEntered(true))
-    })
-    const t1 = window.setTimeout(() => setSettledChars(true), 1280)
-    const t2 = window.setTimeout(() => {
-      triggerDotRipple(window.innerWidth / 2, window.innerHeight / 2)
-      appsRowRef.current?.triggerRipple()
-    }, 800)
-    const t3 = window.setTimeout(() => {
-      selfHostedRowRef.current?.triggerRipple()
-    }, 900)
-    const t4 = window.setTimeout(() => {
-      gamesRowRef.current?.triggerRipple()
-    }, 1000)
-    return () => {
-      cancelAnimationFrame(raf)
-      clearTimeout(t1)
-      clearTimeout(t2)
-      clearTimeout(t3)
-      clearTimeout(t4)
-    }
-  }, [])
-
-  useEffect(() => {
-    return triggerEntrance()
-  }, [triggerEntrance])
-
-  // Nav magnetic pill runner
-  const kickNav = useCallback(() => {
-    const sp = navSpringRef.current
-    if (sp.raf !== null) return
-    sp.last = performance.now()
-    const step = (now: number) => {
-      const dt = Math.min((now - (sp.last || now)) / 1000, 0.032) || 0.016
-      sp.last = now
-      const s = (v: number, vel: number, t: number): [number, number] => {
-        const nv = (vel + (t - v) * 480 * dt) * Math.exp(-34 * dt)
-        return [v + nv * dt, nv]
-      }
-      ;[sp.x, sp.vx] = s(sp.x, sp.vx, sp.tx)
-      ;[sp.y, sp.vy] = s(sp.y, sp.vy, sp.ty)
-      ;[sp.w, sp.vw] = s(sp.w, sp.vw, sp.tw)
-      ;[sp.h, sp.vh] = s(sp.h, sp.vh, sp.th)
-      sp.op += (sp.top - sp.op) * Math.min(1, dt * 18)
-
-      if (navPillRef.current) {
-        navPillRef.current.style.transform = `translate3d(${sp.x.toFixed(2)}px, ${sp.y.toFixed(2)}px, 0)`
-        navPillRef.current.style.width = `${sp.w.toFixed(2)}px`
-        navPillRef.current.style.height = `${sp.h.toFixed(2)}px`
-        navPillRef.current.style.opacity = sp.op.toFixed(3)
-      }
-
-      const done =
-        Math.abs(sp.x - sp.tx) < 0.15 &&
-        Math.abs(sp.w - sp.tw) < 0.15 &&
-        Math.abs(sp.op - sp.top) < 0.01
-      if (!done) {
-        sp.raf = requestAnimationFrame(step)
-      } else {
-        sp.raf = null
-        if (sp.top === 0) sp.seeded = false
-      }
-    }
-    sp.raf = requestAnimationFrame(step)
-  }, [])
-
-  const onNavEnter = (el: HTMLElement) => {
-    const sp = navSpringRef.current
-    sp.tx = el.offsetLeft
-    sp.ty = el.offsetTop
-    sp.tw = el.offsetWidth
-    sp.th = el.offsetHeight
-    sp.top = 1
-    if (!sp.seeded) {
-      sp.x = sp.tx
-      sp.y = sp.ty
-      sp.w = sp.tw
-      sp.h = sp.th
-      sp.seeded = true
-    }
-    kickNav()
-  }
-
-  const onNavMagnetMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType === 'touch') return
-    const el = e.currentTarget
-    const r = el.getBoundingClientRect()
-    const dx = (e.clientX - (r.left + r.width / 2)) * 0.14
-    const dy = (e.clientY - (r.top + r.height / 2)) * 0.18
-    el.style.transform = `translate3d(${dx.toFixed(2)}px, ${dy.toFixed(2)}px, 0)`
-  }
-
-  const onNavMagnetLeave = (e: React.PointerEvent<HTMLElement>) => {
-    const el = e.currentTarget
-    el.style.transition = 'transform 380ms cubic-bezier(0.22,1,0.36,1), color 200ms ease'
-    el.style.transform = ''
-    window.setTimeout(() => {
-      el.style.transition = 'color 200ms ease'
-    }, 380)
-  }
 
   return (
-    <div className="relative min-h-[100svh] w-full overflow-x-hidden bg-[var(--bg)] text-[var(--ink)]">
-      <DotMatrixCanvas theme={theme} />
-      <div className="ambient-light pointer-events-none fixed inset-0 z-[1]" aria-hidden="true" />
-
-      {/* Top-left minimal mark */}
-      <div
-        className={`fixed top-[26px] left-[28px] z-40 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          entered ? 'translate-y-0 opacity-100 blur-0' : '-translate-y-1.5 opacity-0 blur-[4px]'
-        }`}
-        style={{ transitionDelay: '520ms' }}
-      >
-        <button
-          type="button"
-          aria-label="Replay"
-          onClick={(e) => {
-            const r = e.currentTarget.getBoundingClientRect()
-            triggerDotRipple(r.left + r.width / 2, r.top + r.height / 2)
-            triggerEntrance()
-          }}
-          className="flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-110 hover:rotate-12 active:scale-90 cursor-pointer"
-        >
-          <BrandMark className="h-[22px] w-[22px] text-[var(--ink)]" />
-        </button>
-      </div>
-
-      {/* Top-right circular-wipe theme toggle */}
-      <div
-        className={`fixed top-[24px] right-[28px] z-40 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          entered ? 'translate-y-0 opacity-100 blur-0' : '-translate-y-1.5 opacity-0 blur-[4px]'
-        }`}
-        style={{ transitionDelay: '520ms' }}
-      >
-        <button
-          ref={themeBtnRef}
-          type="button"
-          data-kubai-trigger
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          onClick={() => onToggleTheme(themeBtnRef.current)}
-          className="relative flex h-[34px] w-[34px] items-center justify-center rounded-full border hairline bg-[var(--dock-bg)] text-[var(--ink-secondary)] backdrop-blur-md transition-all duration-200 hover:border-[var(--border-strong)] hover:text-[var(--ink)] active:scale-90 cursor-pointer"
-        >
-          <Sun
-            size={15}
-            strokeWidth={1.8}
-            trigger="parent"
-            className={`absolute transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              theme === 'dark' ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0'
-            }`}
-          />
-          <Moon
-            size={15}
-            strokeWidth={1.8}
-            trigger="parent"
-            className={`absolute transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              theme === 'dark' ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100'
-            }`}
-          />
-        </button>
-      </div>
-
-      {/* Bottom-right whisper-quiet Search */}
-      <div
-        className={`fixed right-[28px] bottom-[24px] z-40 transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          entered ? 'translate-y-0 opacity-100 blur-0' : 'translate-y-1.5 opacity-0 blur-[4px]'
-        }`}
-        style={{ transitionDelay: '520ms' }}
-      >
-        <button
-          type="button"
-          data-kubai-trigger
-          onClick={onOpenCmd}
-          aria-label="Search"
-          className="relative flex h-[34px] w-[34px] items-center justify-center rounded-full border hairline bg-[var(--dock-bg)] text-[var(--ink-secondary)] backdrop-blur-md transition-all duration-200 hover:border-[var(--border-strong)] hover:text-[var(--ink)] active:scale-90 cursor-pointer"
-        >
-          <Search size={15} strokeWidth={1.8} trigger="parent" />
-        </button>
-      </div>
-
-      {/* Centered minimal gallery */}
-      <main className="relative z-10 flex min-h-[100svh] w-full flex-col items-center justify-center px-6 py-16 sm:py-14">
-        <div className="flex flex-col items-center text-center">
-          {/* Kinetic Geist Wordmark */}
-          <h1
-            ref={wordmarkRef}
-            aria-label="Songjian Li"
-            onPointerMove={(e) => {
-              if (e.pointerType === 'touch' || !settledChars) return
-              charRefs.current.forEach((span, idx) => {
-                if (!span || TITLE_CHARS[idx] === ' ') return
-                const r = span.getBoundingClientRect()
-                const dist = Math.abs(e.clientX - (r.left + r.width / 2))
-                const lift = Math.max(0, 1 - dist / 95)
-                const eased = lift * lift * (3 - 2 * lift)
-                span.style.transform = `translate3d(0, ${(-eased * 4.2).toFixed(2)}px, 0)`
-              })
-            }}
-            onPointerLeave={() => {
-              charRefs.current.forEach((span) => {
-                if (span) span.style.transform = ''
-              })
-            }}
-            className="font-display inline-flex cursor-default select-none items-baseline text-[clamp(42px,7vw,64px)] leading-[1.04] font-medium tracking-[-0.048em] text-[var(--ink)]"
-          >
-            {TITLE_CHARS.map((ch, idx) => (
-              <span
-                key={idx}
-                ref={(el) => {
-                  charRefs.current[idx] = el
-                }}
-                className={`inline-block will-change-transform ${
-                  ch === ' ' ? 'w-[0.24em]' : ''
-                } ${
-                  settledChars
-                    ? 'transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
-                    : 'transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]'
-                } ${
-                  entered
-                    ? 'translate-y-0 scale-100 opacity-100 blur-0'
-                    : 'translate-y-5 scale-[0.96] opacity-0 blur-[8px]'
-                }`}
-                style={{ transitionDelay: settledChars ? '0ms' : `${40 + idx * 28}ms` }}
-              >
-                {ch === ' ' ? '\u00A0' : ch}
-              </span>
-            ))}
-          </h1>
-
-          {/* Magnetic Shared-Layout Navigation */}
-          <div
-            className={`mt-[20px] transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-              entered ? 'translate-y-0 opacity-100 blur-0' : 'translate-y-3.5 opacity-0 blur-[6px]'
-            }`}
-            style={{ transitionDelay: '280ms' }}
-          >
-            <nav
-              ref={navStripRef}
-              aria-label="Links"
-              onMouseLeave={() => {
-                navSpringRef.current.top = 0
-                kickNav()
+    <div className="min-h-[100svh] w-full overflow-x-hidden bg-[var(--bg)] text-[var(--ink)]">
+      <main className="mx-auto max-w-[640px] px-5 pt-14 pb-20 sm:px-6 sm:pt-20 sm:pb-24">
+        {/* Header */}
+        <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center justify-between sm:justify-start">
+            <a
+              href="https://songjian.li"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                e.preventDefault()
+                window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
-              className="relative inline-flex flex-wrap items-center justify-center gap-1 p-1"
+              className="group inline-flex items-center gap-2.5 focus:outline-none"
             >
-              <div
-                ref={navPillRef}
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 left-0 rounded-[10px] bg-[var(--wash)] opacity-0 will-change-transform"
+              <BrandMark className="h-[20px] w-[20px] shrink-0 text-[var(--ink)] transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-hover:scale-110 group-hover:rotate-12" />
+              <h1 className="font-display text-[19px] font-medium tracking-[-0.03em] text-[var(--ink)]">
+                Songjian Li
+              </h1>
+            </a>
+
+            {/* Mobile theme toggle */}
+            <button
+              type="button"
+              data-kubai-trigger
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              onClick={(e) => onToggleTheme(e.currentTarget)}
+              className="relative flex h-[30px] w-[30px] items-center justify-center rounded-full border hairline bg-[var(--surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] active:scale-90 sm:hidden cursor-pointer"
+            >
+              <Sun
+                size={14}
+                strokeWidth={1.8}
+                trigger="parent"
+                className={`absolute transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  theme === 'dark' ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0'
+                }`}
               />
+              <Moon
+                size={14}
+                strokeWidth={1.8}
+                trigger="parent"
+                className={`absolute transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  theme === 'dark' ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100'
+                }`}
+              />
+            </button>
+          </div>
 
-              <a
-                href="https://apps.songjian.li"
-                data-kubai-trigger
-                onClick={(e) => {
-                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-                  e.preventDefault()
-                  onOpenApps()
-                }}
-                onMouseEnter={(e) => onNavEnter(e.currentTarget)}
-                onPointerMove={onNavMagnetMove}
-                onPointerLeave={onNavMagnetLeave}
-                className="group relative z-[1] inline-flex items-center gap-[5px] rounded-[10px] px-[13px] py-2 text-[14px] font-[450] tracking-[-0.01em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-              >
-                <span>Apps</span>
-                <ArrowUpRight
-                  size={13}
-                  strokeWidth={1.8}
-                  trigger="parent"
-                  className="opacity-55 transition-opacity duration-200 group-hover:opacity-100"
-                />
-              </a>
+          <nav aria-label="Links" className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13.5px] text-[var(--ink-secondary)]">
+            <a
+              href="https://apps.songjian.li"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                e.preventDefault()
+                onOpenApps()
+              }}
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              Apps
+            </a>
+            <a
+              href="https://games.songjian.li"
+              target="_blank"
+              rel="noreferrer"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              Games
+            </a>
+            <a
+              href="https://blog.songjian.li"
+              target="_blank"
+              rel="noreferrer"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              Blog
+            </a>
+            <a
+              href="https://github.com/abcdlsj"
+              target="_blank"
+              rel="noreferrer"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              GitHub
+            </a>
+            <button
+              type="button"
+              onClick={onCopyEmail}
+              className="inline-flex items-center gap-1 transition-colors hover:text-[var(--ink)] cursor-pointer"
+            >
+              <span>{emailCopied ? 'Copied' : 'Mail'}</span>
+              {emailCopied && (
+                <Check size={13} strokeWidth={2} trigger="none" className="text-[var(--check-color)]" />
+              )}
+            </button>
 
-              <a
-                href="https://games.songjian.li"
-                target="_blank"
-                rel="noreferrer"
-                data-kubai-trigger
-                onMouseEnter={(e) => onNavEnter(e.currentTarget)}
-                onPointerMove={onNavMagnetMove}
-                onPointerLeave={onNavMagnetLeave}
-                className="group relative z-[1] inline-flex items-center gap-[5px] rounded-[10px] px-[13px] py-2 text-[14px] font-[450] tracking-[-0.01em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-              >
-                <span>Games</span>
-                <ArrowUpRight
-                  size={13}
-                  strokeWidth={1.8}
-                  trigger="parent"
-                  className="opacity-55 transition-opacity duration-200 group-hover:opacity-100"
-                />
-              </a>
+            {/* Desktop theme toggle */}
+            <button
+              ref={themeBtnRef}
+              type="button"
+              data-kubai-trigger
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              onClick={() => onToggleTheme(themeBtnRef.current)}
+              className="relative ml-0.5 hidden h-[28px] w-[28px] items-center justify-center rounded-full border hairline bg-[var(--surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink)] active:scale-90 sm:flex cursor-pointer"
+            >
+              <Sun
+                size={13.5}
+                strokeWidth={1.8}
+                trigger="parent"
+                className={`absolute transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  theme === 'dark' ? 'rotate-0 scale-100 opacity-100' : '-rotate-90 scale-50 opacity-0'
+                }`}
+              />
+              <Moon
+                size={13.5}
+                strokeWidth={1.8}
+                trigger="parent"
+                className={`absolute transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  theme === 'dark' ? 'rotate-90 scale-50 opacity-0' : 'rotate-0 scale-100 opacity-100'
+                }`}
+              />
+            </button>
+          </nav>
+        </header>
 
-              <a
-                href="https://blog.songjian.li"
-                target="_blank"
-                rel="noreferrer"
-                data-kubai-trigger
-                onMouseEnter={(e) => onNavEnter(e.currentTarget)}
-                onPointerMove={onNavMagnetMove}
-                onPointerLeave={onNavMagnetLeave}
-                className="group relative z-[1] inline-flex items-center gap-[5px] rounded-[10px] px-[13px] py-2 text-[14px] font-[450] tracking-[-0.01em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-              >
-                <span>Blog</span>
-                <ArrowUpRight
-                  size={13}
-                  strokeWidth={1.8}
-                  trigger="parent"
-                  className="opacity-55 transition-opacity duration-200 group-hover:opacity-100"
-                />
-              </a>
+        {/* Restrained 2026 Wrapped strip */}
+        <div className="mt-7">
+          <a
+            href="/wrapped/2026/"
+            data-kubai-trigger
+            className="group flex items-center justify-between gap-3 rounded-[12px] border hairline bg-[var(--surface)] px-3.5 py-2.5 transition-all duration-200 hover:border-[var(--border-strong)] hover:bg-[var(--stage)]"
+          >
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span
+                aria-hidden="true"
+                className="h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--ink)] opacity-60 transition-opacity group-hover:opacity-100"
+              />
+              <span className="shrink-0 text-[13.5px] font-medium tracking-[-0.015em] text-[var(--ink)] tabular-nums">
+                2026 Wrapped
+              </span>
+              <span className="truncate font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+                9,490 prompts · 11,951 commits
+              </span>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)]">
+              <span>Read</span>
+              <ArrowUpRight size={13} strokeWidth={1.8} trigger="parent" />
+            </span>
+          </a>
+        </div>
 
-              <a
-                href="/wrapped/2026/"
-                data-kubai-trigger
-                onMouseEnter={(e) => onNavEnter(e.currentTarget)}
-                onPointerMove={onNavMagnetMove}
-                onPointerLeave={onNavMagnetLeave}
-                className="group relative z-[1] inline-flex items-center gap-[5px] rounded-[10px] px-[13px] py-2 text-[14px] font-[450] tracking-[-0.01em] tabular-nums text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-              >
-                <span>2026</span>
-                <ArrowUpRight
-                  size={13}
-                  strokeWidth={1.8}
-                  trigger="parent"
-                  className="opacity-55 transition-opacity duration-200 group-hover:opacity-100"
-                />
-              </a>
+        {/* Desktop Apps */}
+        <section className="mt-11">
+          <div className="flex items-baseline justify-between border-b hairline pb-2">
+            <h2 className="text-[12px] font-medium tracking-[-0.005em] text-[var(--ink-muted)]">
+              Desktop Apps
+            </h2>
+            <button
+              type="button"
+              onClick={onOpenApps}
+              className="text-[12px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] cursor-pointer"
+            >
+              All {DESKTOP_APPS.length} →
+            </button>
+          </div>
 
-              <a
-                href="https://github.com/abcdlsj"
-                target="_blank"
-                rel="noreferrer"
-                data-kubai-trigger
-                onMouseEnter={(e) => onNavEnter(e.currentTarget)}
-                onPointerMove={onNavMagnetMove}
-                onPointerLeave={onNavMagnetLeave}
-                className="group relative z-[1] inline-flex items-center gap-[5px] rounded-[10px] px-[13px] py-2 text-[14px] font-[450] tracking-[-0.01em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)]"
-              >
-                <span>GitHub</span>
-                <ArrowUpRight
-                  size={13}
-                  strokeWidth={1.8}
-                  trigger="parent"
-                  className="opacity-55 transition-opacity duration-200 group-hover:opacity-100"
-                />
-              </a>
-
-              <button
-                type="button"
-                data-kubai-trigger
-                onClick={onCopyEmail}
-                onMouseEnter={(e) => onNavEnter(e.currentTarget)}
-                onPointerMove={onNavMagnetMove}
-                onPointerLeave={onNavMagnetLeave}
-                className="group relative z-[1] inline-flex items-center gap-[5px] rounded-[10px] px-[13px] py-2 text-[14px] font-[450] tracking-[-0.01em] text-[var(--ink-secondary)] transition-colors hover:text-[var(--ink)] cursor-pointer"
-              >
-                <span className="relative inline-flex h-[14px] w-[14px] items-center justify-center">
-                  <Mail
-                    size={14}
+          <ul className="mt-1.5 divide-y divide-transparent">
+            {desktop.featured.map((app) => (
+              <li key={app.slug}>
+                <a
+                  href={`https://apps.songjian.li/${app.slug}`}
+                  data-kubai-trigger
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                    e.preventDefault()
+                    onOpenAppSlug(app.slug)
+                  }}
+                  className="group -mx-2.5 flex items-center gap-3 rounded-[10px] px-2.5 py-2.5 transition-colors duration-150 hover:bg-[var(--wash)]"
+                >
+                  <img
+                    src={app.icon}
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 shrink-0 select-none"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
+                    <span className="w-[88px] shrink-0 text-[14px] font-medium tracking-[-0.015em] text-[var(--ink)]">
+                      {app.name}
+                    </span>
+                    <span className="text-[13.5px] leading-snug text-[var(--ink-secondary)] sm:truncate sm:leading-normal">
+                      {SHORT_DESC[app.slug] ?? app.oneLiner.en}
+                    </span>
+                  </div>
+                  <ArrowUpRight
+                    size={13}
                     strokeWidth={1.8}
                     trigger="parent"
-                    className={`absolute transition-all duration-300 ${
-                      emailCopied ? 'scale-50 opacity-0' : 'scale-100 opacity-65 group-hover:opacity-100'
-                    }`}
+                    className="shrink-0 text-[var(--ink-muted)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 sm:opacity-35"
                   />
-                  <Check
-                    size={14}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[12.5px] text-[var(--ink-muted)]">
+            <span className="mr-0.5">+{desktop.rest.length} more:</span>
+            {desktop.rest.map((app, i) => (
+              <span key={app.slug} className="inline-flex items-baseline gap-1.5">
+                <a
+                  href={`https://apps.songjian.li/${app.slug}`}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                    e.preventDefault()
+                    onOpenAppSlug(app.slug)
+                  }}
+                  className="transition-colors hover:text-[var(--ink)]"
+                >
+                  {app.name}
+                </a>
+                {i < desktop.rest.length - 1 && <span aria-hidden="true" className="opacity-45">·</span>}
+              </span>
+            ))}
+          </div>
+        </section>
+
+        {/* Self-Hosted */}
+        <section className="mt-10">
+          <div className="flex items-baseline justify-between border-b hairline pb-2">
+            <h2 className="text-[12px] font-medium tracking-[-0.005em] text-[var(--ink-muted)]">
+              Self-Hosted
+            </h2>
+            <button
+              type="button"
+              onClick={onOpenSelfHosted}
+              className="text-[12px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)] cursor-pointer"
+            >
+              All {SELF_HOSTED_APPS.length} →
+            </button>
+          </div>
+
+          <ul className="mt-1.5">
+            {selfHosted.featured.map((app) => (
+              <li key={app.slug}>
+                <a
+                  href={`https://apps.songjian.li/${app.slug}`}
+                  data-kubai-trigger
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                    e.preventDefault()
+                    onOpenAppSlug(app.slug)
+                  }}
+                  className="group -mx-2.5 flex items-center gap-3 rounded-[10px] px-2.5 py-2.5 transition-colors duration-150 hover:bg-[var(--wash)]"
+                >
+                  <img
+                    src={app.icon}
+                    alt=""
+                    width={24}
+                    height={24}
+                    className="h-6 w-6 shrink-0 select-none"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-3">
+                    <span className="w-[88px] shrink-0 text-[14px] font-medium tracking-[-0.015em] text-[var(--ink)]">
+                      {app.name}
+                    </span>
+                    <span className="text-[13.5px] leading-snug text-[var(--ink-secondary)] sm:truncate sm:leading-normal">
+                      {SHORT_DESC[app.slug] ?? app.oneLiner.en}
+                    </span>
+                  </div>
+                  <ArrowUpRight
+                    size={13}
                     strokeWidth={1.8}
-                    trigger="none"
-                    className={`absolute text-[var(--check-color)] transition-all duration-300 ${
-                      emailCopied ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
-                    }`}
+                    trigger="parent"
+                    className="shrink-0 text-[var(--ink-muted)] opacity-0 transition-opacity duration-150 group-hover:opacity-100 sm:opacity-35"
                   />
-                </span>
-                <span>Mail</span>
-              </button>
-            </nav>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[12.5px] text-[var(--ink-muted)]">
+            <span className="mr-0.5">+{selfHosted.rest.length} more:</span>
+            {selfHosted.rest.map((app, i) => (
+              <span key={app.slug} className="inline-flex items-baseline gap-1.5">
+                <a
+                  href={`https://apps.songjian.li/${app.slug}`}
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                    e.preventDefault()
+                    onOpenAppSlug(app.slug)
+                  }}
+                  className="transition-colors hover:text-[var(--ink)]"
+                >
+                  {app.name}
+                </a>
+                {i < selfHosted.rest.length - 1 && <span aria-hidden="true" className="opacity-45">·</span>}
+              </span>
+            ))}
           </div>
+        </section>
 
-          {/* Three-Row Elastic Glass Shelves (Apps + Self-Hosted + Games) */}
-          <div className="mt-8 flex flex-col items-center gap-6 sm:mt-10 sm:gap-7">
-            <ElasticDockRow
-              ref={appsRowRef}
-              mode="apps"
-              label="Apps"
-              href="https://apps.songjian.li"
-              items={appItems}
-              theme={theme}
-              entered={entered}
-              delayMs={380}
-              onLabelClick={onOpenApps}
-              onOpenAppSlug={onOpenAppSlug}
-            />
-
-            <ElasticDockRow
-              ref={selfHostedRowRef}
-              mode="apps"
-              label="Self-Hosted"
-              href="https://apps.songjian.li/?category=self-hosted"
-              items={selfHostedItems}
-              theme={theme}
-              entered={entered}
-              delayMs={440}
-              onLabelClick={onOpenSelfHosted}
-              onOpenAppSlug={onOpenAppSlug}
-            />
-
-            <ElasticDockRow
-              ref={gamesRowRef}
-              mode="games"
-              label="Games"
+        {/* Games */}
+        <section className="mt-10">
+          <div className="flex items-baseline justify-between border-b hairline pb-2">
+            <h2 className="text-[12px] font-medium tracking-[-0.005em] text-[var(--ink-muted)]">
+              Games
+            </h2>
+            <a
               href="https://games.songjian.li"
-              external
-              items={gameItems}
-              theme={theme}
-              entered={entered}
-              delayMs={500}
-            />
+              target="_blank"
+              rel="noreferrer"
+              className="text-[12px] text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
+            >
+              All {MAIN_GAMES.length + PIXEL_SKETCHES.length} →
+            </a>
           </div>
-        </div>
+
+          <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            {MAIN_GAMES.map((game) => (
+              <a
+                key={game.slug}
+                href={game.url}
+                target="_blank"
+                rel="noreferrer"
+                data-kubai-trigger
+                className="group overflow-hidden rounded-[12px] border hairline bg-[var(--surface)] transition-colors duration-200 hover:border-[var(--border-strong)]"
+              >
+                <div className="aspect-[16/10] w-full overflow-hidden bg-[var(--stage)]">
+                  <img
+                    src={game.thumb}
+                    alt={game.name}
+                    loading="lazy"
+                    style={game.objectPosition ? { objectPosition: game.objectPosition } : undefined}
+                    className="h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                  />
+                </div>
+                <div className="flex items-center justify-between px-2.5 py-2 text-[12px] font-medium tracking-[-0.01em] text-[var(--ink)]">
+                  <span className="truncate">{game.name}</span>
+                  <ArrowUpRight
+                    size={12}
+                    strokeWidth={1.8}
+                    trigger="parent"
+                    className="shrink-0 text-[var(--ink-muted)] opacity-45 transition-opacity group-hover:opacity-100"
+                  />
+                </div>
+              </a>
+            ))}
+          </div>
+
+          <div className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[12.5px] text-[var(--ink-muted)]">
+            <span className="mr-0.5">+{PIXEL_SKETCHES.length} pixel sketches:</span>
+            {PIXEL_SKETCHES.map((game, i) => (
+              <span key={game.slug} className="inline-flex items-baseline gap-1.5">
+                <a
+                  href={game.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="transition-colors hover:text-[var(--ink)]"
+                >
+                  {game.name}
+                </a>
+                {i < PIXEL_SKETCHES.length - 1 && <span aria-hidden="true" className="opacity-45">·</span>}
+              </span>
+            ))}
+          </div>
+        </section>
+
+        {/* Quiet Footer */}
+        <footer className="mt-14 flex flex-wrap items-center justify-between gap-3 border-t hairline pt-5 text-[12.5px] text-[var(--ink-muted)]">
+          <span>songjian.li</span>
+          <div className="flex items-center gap-4">
+            <a
+              href="https://github.com/abcdlsj/wrapped"
+              target="_blank"
+              rel="noreferrer"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              Wrapped CLI
+            </a>
+            <a
+              href="https://blog.songjian.li"
+              target="_blank"
+              rel="noreferrer"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              Blog
+            </a>
+            <a
+              href="https://github.com/abcdlsj"
+              target="_blank"
+              rel="noreferrer"
+              className="transition-colors hover:text-[var(--ink)]"
+            >
+              GitHub
+            </a>
+          </div>
+        </footer>
       </main>
     </div>
   )
