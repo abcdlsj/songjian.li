@@ -1,0 +1,3 @@
+/wrapped/compare /wrapped/2026/ 302
+/wrapped/compare/ /wrapped/2026/ 302
+/wrapped/compare/* /wrapped/2026/ 302
