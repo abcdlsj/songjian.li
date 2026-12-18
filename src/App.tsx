@@ -82,6 +82,17 @@ function getInitialView(): 'editorial' | 'index' {
   }
 }
 
+function getInitialCategory(): Category {
+  try {
+    const params = new URLSearchParams(window.location.search)
+    const c = params.get('category') as Category | null
+    if (c && CATEGORIES.some((item) => item.id === c)) return c
+    return 'all'
+  } catch {
+    return 'all'
+  }
+}
+
 export function App() {
   const [siteMode, setSiteMode] = useState<SiteMode>(() =>
     resolveSiteMode(window.location.pathname, window.location.search),
@@ -91,7 +102,7 @@ export function App() {
   )
   const [lang, setLang] = useState<Lang>(getInitialLang)
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
-  const [category, setCategory] = useState<Category>('all')
+  const [category, setCategory] = useState<Category>(getInitialCategory)
   const [view, setView] = useState<'editorial' | 'index'>(getInitialView)
   const [cmdOpen, setCmdOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
@@ -173,6 +184,21 @@ export function App() {
     [isProdPersonalDomain, isProdAppsDomain],
   )
 
+  const navigateSelfHosted = useCallback(() => {
+    if (isProdPersonalDomain) {
+      window.location.href = 'https://apps.songjian.li/?category=self-hosted'
+      return
+    }
+    const nextPath = isProdAppsDomain ? '/?category=self-hosted' : '/apps?category=self-hosted'
+    if (`${window.location.pathname}${window.location.search}` !== nextPath) {
+      window.history.pushState({}, '', nextPath)
+    }
+    setCategory('self-hosted')
+    setSiteMode('apps')
+    setSlug(null)
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  }, [isProdPersonalDomain, isProdAppsDomain])
+
   const navigatePersonalHome = useCallback(() => {
     if (isProdAppsDomain) {
       window.location.href = 'https://songjian.li'
@@ -206,6 +232,7 @@ export function App() {
       }
       setSlug(parsed.slug)
       setSiteMode(resolveSiteMode(window.location.pathname, window.location.search))
+      setCategory(getInitialCategory())
     }
     window.addEventListener('popstate', onPopState)
     return () => window.removeEventListener('popstate', onPopState)
@@ -327,7 +354,11 @@ export function App() {
         <PersonalHome
           theme={theme}
           onToggleTheme={handleToggleTheme}
-          onOpenApps={() => navigateApp(null)}
+          onOpenApps={() => {
+            setCategory('all')
+            navigateApp(null)
+          }}
+          onOpenSelfHosted={navigateSelfHosted}
           onOpenAppSlug={(s) => navigateApp(s)}
           onOpenCmd={() => setCmdOpen(true)}
           onCopyEmail={handleCopyEmail}
@@ -376,7 +407,7 @@ export function App() {
                 </div>
 
                 <code className="font-mono-tabular rounded-lg border hairline bg-[var(--surface)] px-3 py-1.5 text-[12px] text-[var(--ink-secondary)] shadow-[inset_0_1px_0_var(--inner-highlight)]">
-                  brew tap abcdlsj/tap
+                  {category === 'self-hosted' ? 'self-hosted · docker / binary' : 'brew tap abcdlsj/tap'}
                 </code>
               </motion.section>
 

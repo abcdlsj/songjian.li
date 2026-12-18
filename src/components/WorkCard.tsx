@@ -19,6 +19,7 @@ export function resolveShotSrc(
   theme: 'light' | 'dark',
 ): string | undefined {
   if (!shot) return undefined
+  if (theme === 'dark' && lang === 'zh' && shot.srcDarkZh) return shot.srcDarkZh
   if (theme === 'dark' && shot.srcDark) return shot.srcDark
   if (lang === 'zh' && shot.srcZh) return shot.srcZh
   return shot.src
@@ -72,9 +73,11 @@ export function WorkCard({
           <h2 className="font-display truncate text-[15.5px] font-medium tracking-[-0.025em] text-[var(--ink)]">
             {app.name}
           </h2>
-          <span className="font-mono-tabular shrink-0 text-[11.5px] text-[var(--ink-muted)]">
-            {app.version}
-          </span>
+          {app.version && (
+            <span className="font-mono-tabular shrink-0 text-[11.5px] text-[var(--ink-muted)]">
+              {app.version}
+            </span>
+          )}
         </div>
 
         <p className="col-span-3 text-[13.5px] leading-[1.6] text-[var(--ink-secondary)] sm:col-span-1 sm:pr-4">
@@ -132,9 +135,11 @@ export function WorkCard({
                   >
                     {app.name}
                   </a>
-                  <span className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
-                    {app.version}
-                  </span>
+                  {app.version && (
+                    <span className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+                      {app.version}
+                    </span>
+                  )}
                 </div>
                 <p className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
                   {app.platforms.join(' · ')}
@@ -173,6 +178,24 @@ export function WorkCard({
                 className="opacity-60 transition-opacity duration-200 group-hover/gh:opacity-100"
               />
             </a>
+
+            {app.website && (
+              <a
+                href={app.website}
+                target="_blank"
+                rel="noreferrer"
+                data-kubai-trigger
+                className="group/web inline-flex items-center gap-1 text-[var(--ink-muted)] transition-colors hover:text-[var(--ink)]"
+              >
+                <span>{app.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}</span>
+                <ArrowUpRight
+                  size={14}
+                  strokeWidth={1.8}
+                  trigger="parent"
+                  className="opacity-60 transition-opacity duration-200 group-hover/web:opacity-100"
+                />
+              </a>
+            )}
 
             <span className="font-mono-tabular hidden text-[11.5px] text-[var(--ink-muted)] lg:inline">
               {app.license}
@@ -217,12 +240,18 @@ export function WorkCard({
                 </dt>
                 <dd className="text-right text-[var(--ink)]">{app.platforms.join(', ')}</dd>
               </div>
-              <div className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0">
-                <dt className="text-[var(--ink-muted)]">Homebrew</dt>
-                <dd className="font-mono-tabular text-right text-[12px] text-[var(--ink)]">
-                  brew install --cask abcdlsj/tap/{app.brewCask}
-                </dd>
-              </div>
+              {(app.brewCask || app.installCmd) && (
+                <div className="flex items-baseline justify-between gap-4 py-2.5 last:pb-0">
+                  <dt className="text-[var(--ink-muted)]">
+                    {app.brewCask ? 'Homebrew' : lang === 'zh' ? '安装' : 'Install'}
+                  </dt>
+                  <dd className="font-mono-tabular text-right text-[12px] text-[var(--ink)]">
+                    {app.brewCask
+                      ? `brew install --cask abcdlsj/tap/${app.brewCask}`
+                      : app.installCmd}
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
         )}

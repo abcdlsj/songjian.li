@@ -17,6 +17,12 @@ const routes = [
   { slug: 'hark', name: 'Hark', desc: 'A local-first API workbench shared by humans and AI agents.' },
   { slug: 'waystone', name: 'Waystone', desc: 'Self-hosted, low-latency remote game streaming for light PC games.' },
   { slug: 'gauge', name: 'Gauge', desc: 'A macOS menu-bar dashboard for Gemini and Google Cloud quota and spend.' },
+  { slug: 'vireo', name: 'Vireo', desc: 'A self-hosted personal AI agent with isolated matter threads, persistent memory, and confirmation before outward actions.' },
+  { slug: 'cupola', name: 'Cupola', desc: 'A self-hosted Linux fleet monitor and PWA dashboard for hosts, systemd services, containers, and AI agents.' },
+  { slug: 'rssy', name: 'RSSy', desc: 'A self-hosted RSS reader with OPML import/export, AI summaries, RSSHub discovery, and Google Reader API sync.' },
+  { slug: 'nexo', name: 'Nexo', desc: 'A single-binary HTTPS reverse proxy with automatic TLS certificates, live traffic board, Docker label discovery, and per-route OAuth.' },
+  { slug: 'weft', name: 'Weft', desc: 'A self-hosted multi-host proxy node and subscription weaver with revocable bundles for Clash, mihomo, and Shadowrocket.' },
+  { slug: 'pasty', name: 'Pasty', desc: 'A minimal self-hosted pastebin and image host in a single binary with raw-only links.' },
 ]
 
 for (const r of routes) {

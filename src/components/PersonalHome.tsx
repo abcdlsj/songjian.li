@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowUpRight, Check, Mail, Moon, Search, Sun } from './Icons'
 import { BrandMark } from './BrandMark'
-import { APPS } from '../data/apps'
+import { DESKTOP_APPS, SELF_HOSTED_APPS } from '../data/apps'
 import { MAIN_GAMES, PIXEL_SKETCHES } from '../data/games'
 import type { Theme } from '../lib/theme'
 import { DotMatrixCanvas, triggerDotRipple } from './DotMatrixCanvas'
@@ -13,6 +13,7 @@ interface PersonalHomeProps {
   theme: Theme
   onToggleTheme: (originEl?: HTMLElement | null) => void
   onOpenApps: () => void
+  onOpenSelfHosted: () => void
   onOpenAppSlug: (slug: string) => void
   onOpenCmd: () => void
   onCopyEmail: () => void
@@ -23,6 +24,7 @@ export function PersonalHome({
   theme,
   onToggleTheme,
   onOpenApps,
+  onOpenSelfHosted,
   onOpenAppSlug,
   onOpenCmd,
   onCopyEmail,
@@ -35,6 +37,7 @@ export function PersonalHome({
   const wordmarkRef = useRef<HTMLHeadingElement | null>(null)
   const charRefs = useRef<(HTMLSpanElement | null)[]>([])
   const appsRowRef = useRef<ElasticDockRowHandle | null>(null)
+  const selfHostedRowRef = useRef<ElasticDockRowHandle | null>(null)
   const gamesRowRef = useRef<ElasticDockRowHandle | null>(null)
 
   // Nav magnetic spring refs
@@ -62,7 +65,20 @@ export function PersonalHome({
 
   const appItems = useMemo<DockShelfItem[]>(
     () =>
-      APPS.map((a) => ({
+      DESKTOP_APPS.map((a) => ({
+        slug: a.slug,
+        name: a.name,
+        url: `https://apps.songjian.li/${a.slug}`,
+        src: a.icon,
+        pixel: false,
+        isApp: true,
+      })),
+    [],
+  )
+
+  const selfHostedItems = useMemo<DockShelfItem[]>(
+    () =>
+      SELF_HOSTED_APPS.map((a) => ({
         slug: a.slug,
         name: a.name,
         url: `https://apps.songjian.li/${a.slug}`,
@@ -116,13 +132,17 @@ export function PersonalHome({
       appsRowRef.current?.triggerRipple()
     }, 800)
     const t3 = window.setTimeout(() => {
+      selfHostedRowRef.current?.triggerRipple()
+    }, 900)
+    const t4 = window.setTimeout(() => {
       gamesRowRef.current?.triggerRipple()
-    }, 960)
+    }, 1000)
     return () => {
       cancelAnimationFrame(raf)
       clearTimeout(t1)
       clearTimeout(t2)
       clearTimeout(t3)
+      clearTimeout(t4)
     }
   }, [])
 
@@ -283,7 +303,7 @@ export function PersonalHome({
       </div>
 
       {/* Centered minimal gallery */}
-      <main className="relative z-10 flex min-h-[100svh] w-full flex-col items-center justify-center px-6 py-20 sm:py-16">
+      <main className="relative z-10 flex min-h-[100svh] w-full flex-col items-center justify-center px-6 py-16 sm:py-14">
         <div className="flex flex-col items-center text-center">
           {/* Kinetic Geist Wordmark */}
           <h1
@@ -464,8 +484,8 @@ export function PersonalHome({
             </nav>
           </div>
 
-          {/* Two-Row Elastic Glass Shelves (Apps + Games) */}
-          <div className="mt-10 flex flex-col items-center gap-7 sm:mt-12 sm:gap-8">
+          {/* Three-Row Elastic Glass Shelves (Apps + Self-Hosted + Games) */}
+          <div className="mt-8 flex flex-col items-center gap-6 sm:mt-10 sm:gap-7">
             <ElasticDockRow
               ref={appsRowRef}
               mode="apps"
@@ -480,6 +500,19 @@ export function PersonalHome({
             />
 
             <ElasticDockRow
+              ref={selfHostedRowRef}
+              mode="apps"
+              label="Self-Hosted"
+              href="https://apps.songjian.li/?category=self-hosted"
+              items={selfHostedItems}
+              theme={theme}
+              entered={entered}
+              delayMs={440}
+              onLabelClick={onOpenSelfHosted}
+              onOpenAppSlug={onOpenAppSlug}
+            />
+
+            <ElasticDockRow
               ref={gamesRowRef}
               mode="games"
               label="Games"
@@ -488,7 +521,7 @@ export function PersonalHome({
               items={gameItems}
               theme={theme}
               entered={entered}
-              delayMs={480}
+              delayMs={500}
             />
           </div>
         </div>

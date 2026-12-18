@@ -1,6 +1,12 @@
 export type Lang = 'zh' | 'en'
 
-export type Category = 'all' | 'writing-work' | 'ai-dev' | 'utility' | 'media'
+export type Category =
+  | 'all'
+  | 'writing-work'
+  | 'ai-dev'
+  | 'utility'
+  | 'media'
+  | 'self-hosted'
 
 export interface Bilingual {
   zh: string
@@ -11,6 +17,7 @@ export interface ScreenshotItem {
   src: string
   srcDark?: string
   srcZh?: string
+  srcDarkZh?: string
   label: Bilingual
   /** 'portrait' for tall popovers like Gauge so the stage centers it cleanly */
   fit?: 'contain' | 'cover' | 'portrait'
@@ -21,11 +28,13 @@ export interface AppEntry {
   index: string
   name: string
   repo: string
-  version: string
+  version?: string
   category: Exclude<Category, 'all'>
   platforms: string[]
   icon: string
-  brewCask: string
+  brewCask?: string
+  installCmd?: string
+  website?: string
   stack: string
   license: string
   oneLiner: Bilingual
@@ -44,6 +53,7 @@ export const CATEGORIES: { id: Category; label: Bilingual }[] = [
   { id: 'ai-dev', label: { zh: 'AI 与开发', en: 'AI & Dev' } },
   { id: 'utility', label: { zh: '桌面效率', en: 'Desktop Utility' } },
   { id: 'media', label: { zh: '影音与串流', en: 'Media & Stream' } },
+  { id: 'self-hosted', label: { zh: '自托管', en: 'Self-Hosted' } },
 ]
 
 export const APPS: AppEntry[] = [
@@ -745,7 +755,362 @@ export const APPS: AppEntry[] = [
       },
     ],
   },
+  {
+    slug: 'vireo',
+    index: '13',
+    name: 'Vireo',
+    repo: 'abcdlsj/Vireo',
+    version: 'v0.1.21',
+    category: 'self-hosted',
+    platforms: ['Web (PWA)', 'macOS', 'Linux'],
+    icon: '/media/icons/vireo.svg',
+    installCmd: 'curl -fsSL https://askvireo.com/install.sh | sh',
+    website: 'https://askvireo.com',
+    stack: 'Node.js · React PWA · SQLite · Cloudflare Workers · OpenAI Agents SDK',
+    license: 'MIT',
+    oneLiner: {
+      zh: '运行在自有机器上的个人 AI 代理，按事务分线程处理并持续记住你的偏好，所有对外操作需经确认后执行。',
+      en: 'A personal AI agent running on your own machine—one thread per matter, persistent memory, and confirmation before outward actions.',
+    },
+    summary: {
+      zh: '所有对话、记忆、文件与浏览器会话都留在你自己的电脑或服务器上，前端通过 React PWA 随时随地接入，支持经由中继或 Tailscale 互联。发邮件、改日历、驱动桌面应用或派发编程代理前都会弹出确认卡片，避免越权执行。',
+      en: 'Threads, memory, files, and browser sessions stay on your own laptop or server while a React PWA connects from anywhere over relay or Tailscale. Outward actions—emails, calendar invites, desktop automation, and coding agent runs—wait for explicit confirmation.',
+    },
+    features: [
+      {
+        title: { zh: '一件事一条独立线程', en: 'One thread per matter' },
+        detail: {
+          zh: '事务间上下文完全隔离，看板集中呈现待确认事项与进行中任务，并在线程结束后提炼长期记忆。',
+          en: 'Each matter runs in its own isolated thread while a home board surfaces everything waiting for your approval or in progress.',
+        },
+      },
+      {
+        title: { zh: '显式确认与安全边界', en: 'Explicit confirmation gate' },
+        detail: {
+          zh: '发信、提交表单、删除与外部调用不会静默触发，推送通知直接附带确认与拒绝按钮。',
+          en: 'Outward-facing actions pause with confirm, edit, or decline cards—reachable right from push notifications.',
+        },
+      },
+      {
+        title: { zh: '多节点互联与插件生态', en: 'Multi-node & plugins' },
+        detail: {
+          zh: '支持接管 Claude Code / Codex 等本地编程代理，并通过插件接入 Google、Telegram、飞书、Tailscale 与 MCP 服务。',
+          en: 'Delegates repo work to Claude Code or Codex, and connects Google, Telegram, Lark, Tailscale, and MCP servers.',
+        },
+      },
+    ],
+    screenshots: [
+      {
+        src: '/media/shots/vireo/board-en.webp',
+        srcZh: '/media/shots/vireo/board-zh.webp',
+        srcDark: '/media/shots/vireo/dark-board-en.webp',
+        srcDarkZh: '/media/shots/vireo/dark-board-zh.webp',
+        label: { zh: '事务看板', en: 'Home Board' },
+      },
+      {
+        src: '/media/shots/vireo/thread-en.webp',
+        srcZh: '/media/shots/vireo/thread-zh.webp',
+        srcDark: '/media/shots/vireo/dark-thread-en.webp',
+        srcDarkZh: '/media/shots/vireo/dark-thread-zh.webp',
+        label: { zh: '事务线程', en: 'Matter Thread' },
+      },
+    ],
+  },
+  {
+    slug: 'cupola',
+    index: '14',
+    name: 'Cupola',
+    repo: 'abcdlsj/cupola',
+    version: 'v1.8.0',
+    category: 'self-hosted',
+    platforms: ['Linux', 'Web (PWA)'],
+    icon: '/media/icons/cupola.svg',
+    installCmd: 'go run ./cmd/cupola serve',
+    stack: 'Go · SQLite · React · TypeScript · PWA',
+    license: 'MIT',
+    oneLiner: {
+      zh: '自托管 Linux 机群监控与 PWA 面板，一屏看清所有主机的资源、服务、容器与运行中的 AI 代理。',
+      en: 'Self-hosted monitoring and PWA dashboard for Linux fleets—nodes, services, containers, and active AI agents in one view.',
+    },
+    summary: {
+      zh: '面向 VPS、家庭实验室与台式机的轻量机群监控系统：每台主机运行一个只读 Agent，由单一 Hub 汇聚历史指标、systemd 服务、容器状态与编程代理开销，并提供高密度的桌面与移动端 PWA 界面。',
+      en: 'Built for VPSes, homelabs, and workstations. One lightweight agent per host reports to a single hub—tracking CPU, disk, SMART, GPU, systemd units, containers, and running AI coding agents in a dense, fast PWA.',
+    },
+    features: [
+      {
+        title: { zh: '机群、节点与 AI 代理全览', en: 'Fleet, services & agent roster' },
+        detail: {
+          zh: '聚合 CPU、内存、磁盘、温度、监听端口与 systemd 单元，并自动识别正在运行的 Claude Code、Codex、Cursor 等代理进程。',
+          en: 'Combines host metrics, sensors, containers, and systemd units with a live roster of running coding agents and model servers.',
+        },
+      },
+      {
+        title: { zh: '无公网端口的推拉双模式', en: 'Zero-config NAT support' },
+        detail: {
+          zh: '局域网主机可由 Hub 主动拉取，NAT 后主机可主动上报，无需额外中转或复杂隧道配置。',
+          en: 'Hub polls reachable LAN hosts while NATed nodes push samples—no inbound port or relay required.',
+        },
+      },
+      {
+        title: { zh: '默认只读与受控远端动作', en: 'Read-only by default' },
+        detail: {
+          zh: '支持在手机上触发预设的 Wake-on-LAN 或固定脚本，绝不开放任意 Shell；指标与事件告警支持 Webhook、Telegram、Discord 与 ntfy。',
+          en: 'Remote actions are locked to pre-configured scripts or Wake-on-LAN, paired with signed webhook, Telegram, Discord, and ntfy alerts.',
+        },
+      },
+    ],
+    screenshots: [
+      {
+        src: '/media/shots/cupola/overview-light.webp',
+        srcDark: '/media/shots/cupola/overview-dark.webp',
+        label: { zh: '机群总览', en: 'Fleet Overview' },
+      },
+      {
+        src: '/media/shots/cupola/system.webp',
+        label: { zh: '节点图表', en: 'Node Charts' },
+      },
+      {
+        src: '/media/shots/cupola/alerts.webp',
+        label: { zh: '告警与事件', en: 'Alerts & Events' },
+      },
+    ],
+  },
+  {
+    slug: 'rssy',
+    index: '15',
+    name: 'RSSy',
+    repo: 'abcdlsj/rssy',
+    category: 'self-hosted',
+    platforms: ['Web (PWA)', 'Docker'],
+    icon: '/media/icons/rssy.svg',
+    installCmd: 'docker build -t rssy .',
+    stack: 'Go · HTML Templates · SQLite / PostgreSQL · Google Reader API',
+    license: 'MIT',
+    oneLiner: {
+      zh: '自托管 RSS 订阅管理与阅读站点，支持 OPML 导入导出、AI 文章摘要、RSSHub 发现与 Google Reader API 同步。',
+      en: 'A self-hosted RSS reader and subscription hub with OPML import/export, AI summaries, RSSHub discovery, and Google Reader API sync.',
+    },
+    summary: {
+      zh: '回归文字阅读本质的自托管订阅站，支持 GitHub OAuth 登录与 SQLite / PostgreSQL 存储。内置桌面分栏阅读流、AI 每日摘要、自托管 RSSHub 路由探索页，并兼容 Google Reader API 供第三方客户端同步。',
+      en: 'A quiet, self-hosted feed reader backed by SQLite or PostgreSQL and GitHub OAuth. Includes split-pane stream reading, AI summaries, built-in RSSHub route discovery, standalone PWA support, and Google Reader API sync.',
+    },
+    features: [
+      {
+        title: { zh: '专注阅读与分栏信息流', en: 'Focused reading & stream view' },
+        detail: {
+          zh: '支持按标签筛选未读、快捷键浏览、文章收藏，以及桌面分栏与移动端独立 PWA 体验。',
+          en: 'Category filters, keyboard shortcuts, desktop split-pane stream, and a standalone mobile PWA layout.',
+        },
+      },
+      {
+        title: { zh: 'AI 摘要与 RSSHub 发现', en: 'AI summary & RSSHub explore' },
+        detail: {
+          zh: '内置文章摘要视图与 RSSHub 路由注册表检索，一键把新源加入订阅并支持 OPML 完整迁移。',
+          en: 'Summarizes unread articles on demand and browses your RSSHub route registry with one-click subscription and OPML export.',
+        },
+      },
+      {
+        title: { zh: 'Google Reader API 同步', en: 'Google Reader API sync' },
+        detail: {
+          zh: '可作为个人订阅中枢，直接对接支持 Google Reader 协议的桌面与移动端阅读器。',
+          en: 'Acts as your personal sync backend for native desktop and mobile RSS clients via the Google Reader protocol.',
+        },
+      },
+    ],
+    screenshots: [
+      {
+        src: '/media/shots/rssy/unreads.webp',
+        label: { zh: '未读列表', en: 'Unreads' },
+      },
+      {
+        src: '/media/shots/rssy/stream.webp',
+        label: { zh: '分栏阅读流', en: 'Reading Stream' },
+      },
+      {
+        src: '/media/shots/rssy/summary.webp',
+        label: { zh: 'AI 摘要', en: 'AI Summary' },
+      },
+      {
+        src: '/media/shots/rssy/explore.webp',
+        label: { zh: '订阅发现', en: 'Explore' },
+      },
+    ],
+  },
+  {
+    slug: 'nexo',
+    index: '16',
+    name: 'Nexo',
+    repo: 'abcdlsj/nexo',
+    version: 'v0.2.1',
+    category: 'self-hosted',
+    platforms: ['Linux', 'Web', 'Docker'],
+    icon: '/media/icons/nexo.svg',
+    installCmd: 'go run . server --config ./config.yaml',
+    stack: 'Go · Let’s Encrypt · Cloudflare DNS-01 · Embedded Web UI',
+    license: 'MIT',
+    oneLiner: {
+      zh: '自动签发证书的 HTTPS 反向代理与内置 Web 控制面，支持通配符证书、Docker 标签发现与单路由 OAuth 鉴权。',
+      en: 'A sharp HTTPS reverse proxy with automatic wildcard certificates, Docker label discovery, and a built-in operational Web UI.',
+    },
+    summary: {
+      zh: '单二进制集成反向代理、Let’s Encrypt + Cloudflare DNS-01 自动证书签发续期、流量监控与内嵌管理界面。既可用一份 YAML 管理域名与重定向，也可通过单个 Docker 标签自动发布容器路由。',
+      en: 'Single-binary reverse proxy combining automatic Let’s Encrypt certificates via Cloudflare DNS-01, YAML or Docker-label routing, per-route GitHub OAuth protection, and an embedded operational UI.',
+    },
+    features: [
+      {
+        title: { zh: '自动 HTTPS 与通配符证书', en: 'Automatic wildcard HTTPS' },
+        detail: {
+          zh: '基于 Cloudflare DNS-01 自动申请并续期单域与泛域名证书，界面实时展示到期余量与健康状态。',
+          en: 'Issues and renews individual and wildcard certificates automatically with live expiry tracking in the Web UI.',
+        },
+      },
+      {
+        title: { zh: 'YAML 路由与容器标签发现', en: 'YAML & Docker label discovery' },
+        detail: {
+          zh: '容器加上 `nexo.domain` 标签即可自动上线代理路由，无需反复手改配置文件或重启服务。',
+          en: 'Publish container services with a single `nexo.domain` Docker label—no config file edits needed.',
+        },
+      },
+      {
+        title: { zh: '内嵌运维看板与安全默认项', en: 'Operational UI & safe defaults' },
+        detail: {
+          zh: '内置请求量排行、证书状态与配置管理页，管理面默认仅监听本机回环，支持单路由 GitHub OAuth 白名单与限流。',
+          en: 'Loopback-only admin UI with live traffic telemetry, rate limits, CSRF protection, and per-route GitHub OAuth allowlists.',
+        },
+      },
+    ],
+    screenshots: [
+      {
+        src: '/media/shots/nexo/traffic.webp',
+        label: { zh: '流量看板', en: 'Traffic Board' },
+      },
+      {
+        src: '/media/shots/nexo/certs.webp',
+        label: { zh: '证书状态', en: 'Certificates' },
+      },
+      {
+        src: '/media/shots/nexo/config.webp',
+        label: { zh: '配置管理', en: 'Configuration' },
+      },
+    ],
+  },
+  {
+    slug: 'weft',
+    index: '17',
+    name: 'Weft',
+    repo: 'abcdlsj/weft',
+    version: 'v0.7.4',
+    category: 'self-hosted',
+    platforms: ['Linux', 'Web (PWA)'],
+    icon: '/media/icons/weft.svg',
+    installCmd: 'make build && ./weft serve --listen :8787',
+    stack: 'Go · SQLite · React · TypeScript · PWA',
+    license: 'MIT',
+    oneLiner: {
+      zh: '多机代理节点与订阅编织器，聚合各主机出站与机场订阅，生成可撤销的统一订阅链接并配移动端优先 PWA 面板。',
+      en: 'Weaves proxy nodes across hosts and subscriptions into revocable bundle URLs with a mobile-first PWA control panel.',
+    },
+    summary: {
+      zh: '将分散在多台主机上的 mihomo、Hysteria2、Xray 配置以及第三方订阅统一收敛到一处，按分组和规则集编排成可撤销的订阅链接，同时兼容 Clash / mihomo 与 Shadowrocket，且流量不经 Weft 中转。',
+      en: 'Collects outbound nodes from mihomo, Hysteria2, and Xray hosts alongside external subscriptions, publishing clean revocable URLs for both Clash/mihomo and Shadowrocket—while traffic stays direct to your nodes.',
+    },
+    features: [
+      {
+        title: { zh: '无公网端口的节点自动采集', en: 'Zero-port node discovery' },
+        detail: {
+          zh: '轻量 Agent 读取本机代理配置并主动上报，主机轮换密钥或变更配置后订阅内容自动跟进。',
+          en: 'A small agent reads local server configs behind NAT and reports changes so rotated keys propagate automatically.',
+        },
+      },
+      {
+        title: { zh: '一套规则，双端订阅输出', en: 'One bundle, dual client output' },
+        detail: {
+          zh: '跨主机挑选节点、绑定统一规则集，一键发布同时适配 Clash / mihomo YAML 与 Shadowrocket 的可撤销链接。',
+          en: 'Pick nodes across hosts, attach shared rule profiles, and serve revocable links with per-device pull stats.',
+        },
+      },
+      {
+        title: { zh: '移动端优先的安静控制面板', en: 'Mobile-first quiet PWA' },
+        detail: {
+          zh: '支持亮暗双色与中英切换，首页紧凑状态条一屏呈现主机在线数、可用节点与订阅拉取统计。',
+          en: 'Light and dark themes in English and Chinese, pairing a compact status strip with subscription links, host health, and bundle editing.',
+        },
+      },
+    ],
+    screenshots: [
+      {
+        src: '/media/shots/weft/subs-light.webp',
+        srcDark: '/media/shots/weft/subs-dark.webp',
+        label: { zh: '订阅与状态条', en: 'Subscriptions' },
+      },
+      {
+        src: '/media/shots/weft/hosts.webp',
+        label: { zh: '主机列表', en: 'Hosts' },
+      },
+      {
+        src: '/media/shots/weft/bundles.webp',
+        label: { zh: '节点编排', en: 'Bundles' },
+      },
+      {
+        src: '/media/shots/weft/mobile.webp',
+        label: { zh: '移动端 PWA', en: 'Mobile PWA' },
+        fit: 'portrait',
+      },
+    ],
+  },
+  {
+    slug: 'pasty',
+    index: '18',
+    name: 'Pasty',
+    repo: 'abcdlsj/pasty',
+    category: 'self-hosted',
+    platforms: ['Web', 'Docker'],
+    icon: '/media/icons/pasty.svg',
+    installCmd: 'go run . -db pastes.db',
+    stack: 'Go · SQLite · Embedded Templates',
+    license: 'MIT',
+    oneLiner: {
+      zh: '轻量自托管剪贴板与图床服务，单二进制部署，支持文本与图片分享、纯文本直链及亮暗主题。',
+      en: 'A small, self-hosted paste and image sharing service—single binary, SQLite storage, raw text links, and light/dark themes.',
+    },
+    summary: {
+      zh: '没有多余账号体系与复杂依赖的个人在线剪贴板与图床。模板与静态资源全部内嵌在单个二进制中，数据落在一个 SQLite 文件里，开箱支持文本与图片粘贴、Raw 直链与亮暗切换。',
+      en: 'A zero-bloat personal pastebin and image host. Templates and assets ship embedded inside a single binary backed by one SQLite file, supporting text and image pastes, raw-only links, and light/dark themes.',
+    },
+    features: [
+      {
+        title: { zh: '文本与图片统一分享', en: 'Text & image pastes' },
+        detail: {
+          zh: '同一入口支持代码片段、配置文本与图片粘贴上传，满足日常跨设备传输与临时图床需求。',
+          en: 'Share snippets, config files, and images from one clean form for quick cross-device handoffs.',
+        },
+      },
+      {
+        title: { zh: '纯文本直链模式', en: 'Raw-only links' },
+        detail: {
+          zh: '勾选 Raw only 即可生成不进首页索引的纯文本直链，方便脚本、curl 或配置文件直接拉取。',
+          en: 'Generate unlisted raw text URLs with optional filenames for direct `curl` or script fetching.',
+        },
+      },
+      {
+        title: { zh: '单二进制与单文件存储', en: 'Single binary & single file' },
+        detail: {
+          zh: '所有内容与元数据保存在一个 SQLite 数据库文件中，备份和迁移只需拷贝一个文件。',
+          en: 'Zero external services—back up or migrate your entire instance by copying one SQLite file.',
+        },
+      },
+    ],
+    screenshots: [
+      {
+        src: '/media/shots/pasty/demo.webp',
+        label: { zh: '剪贴板界面', en: 'Paste Workspace' },
+      },
+    ],
+  },
 ]
+
+export const DESKTOP_APPS = APPS.filter((a) => a.category !== 'self-hosted')
+export const SELF_HOSTED_APPS = APPS.filter((a) => a.category === 'self-hosted')
 
 export function getAppBySlug(slug: string): AppEntry | undefined {
   return APPS.find((a) => a.slug === slug)

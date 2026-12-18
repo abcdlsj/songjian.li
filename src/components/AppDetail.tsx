@@ -43,7 +43,9 @@ export function AppDetail({
   const prevApp = APPS[(currentIndex - 1 + APPS.length) % APPS.length]
   const nextApp = APPS[(currentIndex + 1) % APPS.length]
 
-  const brewCmd = `brew install --cask abcdlsj/tap/${app.brewCask}`
+  const installCommand = app.brewCask
+    ? `brew install --cask abcdlsj/tap/${app.brewCask}`
+    : app.installCmd
 
   const resolvedImages = useMemo(
     () =>
@@ -72,9 +74,10 @@ export function AppDetail({
     return () => window.removeEventListener('keydown', onKey)
   }, [lightboxIdx, onBack, onSelectApp, prevApp.slug, nextApp.slug])
 
-  async function handleCopyBrew() {
+  async function handleCopyInstall() {
+    if (!installCommand) return
     try {
-      await navigator.clipboard.writeText(brewCmd)
+      await navigator.clipboard.writeText(installCommand)
       setCopied(true)
       setTimeout(() => setCopied(false), 1800)
     } catch {
@@ -142,9 +145,11 @@ export function AppDetail({
                 <h1 className="font-display text-[32px] leading-tight font-medium tracking-[-0.04em] text-[var(--ink)] sm:text-[38px]">
                   {app.name}
                 </h1>
-                <span className="font-mono-tabular text-[13px] text-[var(--ink-muted)]">
-                  {app.version}
-                </span>
+                {app.version && (
+                  <span className="font-mono-tabular text-[13px] text-[var(--ink-muted)]">
+                    {app.version}
+                  </span>
+                )}
               </div>
               <p className="font-mono-tabular text-[12.5px] text-[var(--ink-muted)]">
                 {app.platforms.join(' · ')}
@@ -163,21 +168,40 @@ export function AppDetail({
               <span>GitHub</span>
               <ArrowUpRight size={14} strokeWidth={1.8} trigger="parent" />
             </a>
-            <a
-              href={`https://github.com/${app.repo}/releases/latest`}
-              target="_blank"
-              rel="noreferrer"
-              data-kubai-trigger
-              className="group inline-flex h-9 items-center gap-1.5 rounded-[10px] border hairline-strong px-3.5 text-[13px] font-medium text-[var(--ink)] transition-all hover:bg-[var(--wash)] active:scale-[0.97]"
-            >
-              <span>{lang === 'zh' ? '最新版本' : 'Latest Release'}</span>
-              <ArrowUpRight
-                size={14}
-                strokeWidth={1.8}
-                trigger="parent"
-                className="text-[var(--ink-muted)] transition-colors duration-200 group-hover:text-[var(--ink)]"
-              />
-            </a>
+            {app.website && (
+              <a
+                href={app.website}
+                target="_blank"
+                rel="noreferrer"
+                data-kubai-trigger
+                className="group inline-flex h-9 items-center gap-1.5 rounded-[10px] border hairline-strong px-3.5 text-[13px] font-medium text-[var(--ink)] transition-all hover:bg-[var(--wash)] active:scale-[0.97]"
+              >
+                <span>{lang === 'zh' ? '官网' : 'Website'}</span>
+                <ArrowUpRight
+                  size={14}
+                  strokeWidth={1.8}
+                  trigger="parent"
+                  className="text-[var(--ink-muted)] transition-colors duration-200 group-hover:text-[var(--ink)]"
+                />
+              </a>
+            )}
+            {app.version && (
+              <a
+                href={`https://github.com/${app.repo}/releases/latest`}
+                target="_blank"
+                rel="noreferrer"
+                data-kubai-trigger
+                className="group inline-flex h-9 items-center gap-1.5 rounded-[10px] border hairline-strong px-3.5 text-[13px] font-medium text-[var(--ink)] transition-all hover:bg-[var(--wash)] active:scale-[0.97]"
+              >
+                <span>{lang === 'zh' ? '最新版本' : 'Latest Release'}</span>
+                <ArrowUpRight
+                  size={14}
+                  strokeWidth={1.8}
+                  trigger="parent"
+                  className="text-[var(--ink-muted)] transition-colors duration-200 group-hover:text-[var(--ink)]"
+                />
+              </a>
+            )}
           </div>
         </div>
 
@@ -185,43 +209,45 @@ export function AppDetail({
           {app.summary[lang]}
         </p>
 
-        {/* Clean Homebrew install bar with animated check */}
-        <div className="flex flex-wrap items-center gap-3 pt-1">
-          <button
-            type="button"
-            data-kubai-trigger
-            onClick={handleCopyBrew}
-            className="group inline-flex max-w-full items-center gap-3 rounded-[11px] border hairline bg-[var(--surface)] px-3.5 py-2 text-left shadow-[inset_0_1px_0_var(--inner-highlight)] transition-all hover:border-[var(--border-strong)] active:scale-[0.99] cursor-pointer"
-          >
-            <code className="font-mono-tabular truncate text-[12.5px] text-[var(--ink)]">
-              <span className="mr-2 select-none text-[var(--ink-muted)]">$</span>
-              {brewCmd}
-            </code>
-            <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)]">
-              <Copy
-                size={14}
-                strokeWidth={1.8}
-                trigger="parent"
-                className={`absolute transition-all duration-200 ${
-                  copied ? 'scale-50 opacity-0' : 'scale-100 opacity-100'
-                }`}
-              />
-              <Check
-                size={14}
-                strokeWidth={1.8}
-                trigger="none"
-                className={`absolute text-[var(--check-color)] transition-all duration-200 ${
-                  copied ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
-                }`}
-              />
-            </span>
-          </button>
-          {copied && (
-            <span className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
-              {lang === 'zh' ? '已复制' : 'Copied'}
-            </span>
-          )}
-        </div>
+        {/* Clean install / quick-start command bar with animated check */}
+        {installCommand && (
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              data-kubai-trigger
+              onClick={handleCopyInstall}
+              className="group inline-flex max-w-full items-center gap-3 rounded-[11px] border hairline bg-[var(--surface)] px-3.5 py-2 text-left shadow-[inset_0_1px_0_var(--inner-highlight)] transition-all hover:border-[var(--border-strong)] active:scale-[0.99] cursor-pointer"
+            >
+              <code className="font-mono-tabular truncate text-[12.5px] text-[var(--ink)]">
+                <span className="mr-2 select-none text-[var(--ink-muted)]">$</span>
+                {installCommand}
+              </code>
+              <span className="relative flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)]">
+                <Copy
+                  size={14}
+                  strokeWidth={1.8}
+                  trigger="parent"
+                  className={`absolute transition-all duration-200 ${
+                    copied ? 'scale-50 opacity-0' : 'scale-100 opacity-100'
+                  }`}
+                />
+                <Check
+                  size={14}
+                  strokeWidth={1.8}
+                  trigger="none"
+                  className={`absolute text-[var(--check-color)] transition-all duration-200 ${
+                    copied ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
+                  }`}
+                />
+              </span>
+            </button>
+            {copied && (
+              <span className="font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+                {lang === 'zh' ? '已复制' : 'Copied'}
+              </span>
+            )}
+          </div>
+        )}
       </header>
 
       {/* Primary HD Screenshot Stage with blur crossfade */}
@@ -332,12 +358,14 @@ export function AppDetail({
             {lang === 'zh' ? '规格信息' : 'Specifications'}
           </h2>
           <dl className="divide-y divide-[var(--border)] border-t border-b hairline text-[13.5px]">
-            <div className="flex items-baseline justify-between gap-4 py-3">
-              <dt className="text-[var(--ink-muted)]">
-                {lang === 'zh' ? '最新版本' : 'Version'}
-              </dt>
-              <dd className="font-mono-tabular text-right text-[var(--ink)]">{app.version}</dd>
-            </div>
+            {app.version && (
+              <div className="flex items-baseline justify-between gap-4 py-3">
+                <dt className="text-[var(--ink-muted)]">
+                  {lang === 'zh' ? '最新版本' : 'Version'}
+                </dt>
+                <dd className="font-mono-tabular text-right text-[var(--ink)]">{app.version}</dd>
+              </div>
+            )}
             <div className="flex items-baseline justify-between gap-4 py-3">
               <dt className="text-[var(--ink-muted)]">
                 {lang === 'zh' ? '支持平台' : 'Platforms'}
@@ -356,6 +384,23 @@ export function AppDetail({
               </dt>
               <dd className="text-right text-[var(--ink-secondary)]">{app.stack}</dd>
             </div>
+            {app.website && (
+              <div className="flex items-baseline justify-between gap-4 py-3">
+                <dt className="text-[var(--ink-muted)]">
+                  {lang === 'zh' ? '官方网站' : 'Website'}
+                </dt>
+                <dd className="text-right">
+                  <a
+                    href={app.website}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-mono-tabular text-[var(--ink)] underline decoration-[var(--border-strong)] underline-offset-4 hover:decoration-[var(--ink)]"
+                  >
+                    {app.website.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                  </a>
+                </dd>
+              </div>
+            )}
             <div className="flex items-baseline justify-between gap-4 py-3">
               <dt className="text-[var(--ink-muted)]">
                 {lang === 'zh' ? '代码仓库' : 'Repository'}
