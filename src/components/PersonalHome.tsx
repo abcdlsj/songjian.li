@@ -181,28 +181,48 @@ export function PersonalHome({
           </nav>
         </header>
 
-        {/* Restrained 2026 Wrapped strip */}
+        {/* Featured 2026 Wrapped highlight strip — intentional Wrapped night/lime CTA */}
         <div className="mt-7">
           <a
             href="/wrapped/2026/"
             data-kubai-trigger
-            className="group flex items-center justify-between gap-3 rounded-[12px] border hairline bg-[var(--surface)] px-3.5 py-2.5 transition-all duration-200 hover:border-[var(--border-strong)] hover:bg-[var(--stage)]"
+            className={`group relative flex items-center justify-between gap-3 overflow-hidden rounded-[12px] border px-4 py-3 transition-all duration-200 hover:-translate-y-[1px] ${
+              theme === 'dark'
+                ? 'border-[#c6f432]/28 shadow-[0_10px_28px_-14px_rgba(198,244,50,0.22),inset_0_1px_0_rgba(198,244,50,0.12)] hover:border-[#c6f432]/60 hover:shadow-[0_14px_32px_-12px_rgba(198,244,50,0.34),inset_0_1px_0_rgba(198,244,50,0.2)]'
+                : 'border-[#1d1647] shadow-[0_10px_26px_-12px_rgba(15,11,42,0.52),inset_0_1px_0_rgba(255,255,255,0.09)] hover:border-[#c6f432]/45 hover:shadow-[0_14px_30px_-12px_rgba(15,11,42,0.68),0_0_0_1px_rgba(198,244,50,0.16)]'
+            }`}
+            style={{
+              background:
+                'linear-gradient(100deg, #0f0b2a 0%, #15103a 62%, #1d154a 100%)',
+            }}
           >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span
-                aria-hidden="true"
-                className="h-[6px] w-[6px] shrink-0 rounded-full bg-[var(--ink)] opacity-60 transition-opacity group-hover:opacity-100"
-              />
-              <span className="shrink-0 text-[13.5px] font-medium tracking-[-0.015em] text-[var(--ink)] tabular-nums">
-                2026 Wrapped
-              </span>
-              <span className="truncate font-mono-tabular text-[12px] text-[var(--ink-muted)]">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-75 transition-opacity duration-300 group-hover:opacity-100"
+              style={{
+                background:
+                  'radial-gradient(ellipse 46% 120% at 90% 50%, rgba(198, 244, 50, 0.14), transparent 70%), radial-gradient(ellipse 35% 120% at 14% 0%, rgba(124, 92, 255, 0.22), transparent 68%)',
+              }}
+            />
+
+            <div className="relative flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <span
+                  aria-hidden="true"
+                  className="h-[7px] w-[7px] shrink-0 rounded-full bg-[#c6f432] shadow-[0_0_10px_rgba(198,244,50,0.85)]"
+                />
+                <span className="shrink-0 text-[13.5px] font-semibold tracking-[-0.015em] text-white tabular-nums">
+                  abcdlsj&apos;s 2026 Wrapped
+                </span>
+              </div>
+              <span className="truncate pl-[17px] font-mono-tabular text-[11.5px] text-white/65 sm:pl-0">
                 9,490 prompts · 11,951 commits
               </span>
             </div>
-            <span className="inline-flex shrink-0 items-center gap-1 text-[12.5px] text-[var(--ink-muted)] transition-colors group-hover:text-[var(--ink)]">
-              <span>Read</span>
-              <ArrowUpRight size={13} strokeWidth={1.8} trigger="parent" />
+
+            <span className="relative inline-flex shrink-0 items-center gap-1 font-mono-tabular text-[12px] font-medium tracking-[-0.01em] text-[#c6f432] transition-transform duration-200 group-hover:translate-x-[1px]">
+              <span>Open</span>
+              <ArrowUpRight size={13.5} strokeWidth={2} trigger="parent" />
             </span>
           </a>
         </div>
