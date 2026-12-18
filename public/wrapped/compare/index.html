@@ -1,0 +1,1488 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0a14">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="canonical" href="https://songjian.li/wrapped/compare/">
+  <title>2026 Wrapped · 双人 PK</title>
+  <meta name="description" content="把你的 Wrapped 公开数据拖进来，和 abcdlsj 或朋友 1v1 比一比：谁更熬夜、谁对 AI 更客气、谁净删代码更多。纯本地读取，不上传。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="2026 Wrapped · 双人 PK">
+  <meta property="og:description" content="拖进 metrics.public.json，本地 1v1 对比谁更压榨 AI、谁更晚睡、谁更爱开坑。">
+  <meta property="og:image" content="https://songjian.li/wrapped/2026/og.png">
+  <meta property="og:url" content="https://songjian.li/wrapped/compare/">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root {
+      --bg: #0b0a14;
+      --night: #0f0b2a;
+      --surface: #131029;
+      --surface-2: #191536;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --ink: #f6f4ee;
+      --muted: rgba(246, 244, 238, 0.62);
+      --faint: rgba(246, 244, 238, 0.36);
+      --lime: #c6f432;
+      --pink: #ff6fb5;
+      --violet: #6c52ff;
+      --warn: #ffb347;
+      --cn: "PingFang SC", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, sans-serif;
+      --disp: "Avenir Next Condensed", "Avenir Next", "Helvetica Neue", var(--cn);
+      --mono: "Berkeley Mono", "SF Mono", ui-monospace, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--cn);
+      -webkit-font-smoothing: antialiased;
+    }
+    body {
+      background-image:
+        radial-gradient(ellipse 55% 42% at 15% 0%, rgba(108, 82, 255, 0.22), transparent 70%),
+        radial-gradient(ellipse 45% 36% at 88% 8%, rgba(255, 111, 181, 0.14), transparent 70%);
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.18s ease;
+    }
+    .nav-links a:hover { color: var(--ink); }
+    .nav-sep { color: var(--faint); }
+    .local-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(198, 244, 50, 0.25);
+      background: rgba(198, 244, 50, 0.08);
+      color: var(--lime);
+      font-size: 11.5px;
+    }
+    .local-pill i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--lime);
+      display: inline-block;
+      box-shadow: 0 0 8px rgba(198, 244, 50, 0.8);
+    }
+
+    /* Hero */
+    .hero { margin-bottom: 24px; }
+    .kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--lime);
+      margin-bottom: 10px;
+    }
+    .kicker .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+    }
+    h1 {
+      font-size: clamp(28px, 5vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+    .sub {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 640px;
+    }
+    .sub code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    /* Fighter slots */
+    .slots {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 12px;
+      align-items: stretch;
+      margin-bottom: 18px;
+    }
+    .vs-badge {
+      align-self: center;
+      font-family: var(--disp);
+      font-weight: 800;
+      font-size: 26px;
+      letter-spacing: 0.04em;
+      color: var(--faint);
+      padding: 0 2px;
+      user-select: none;
+    }
+    .slot-card {
+      position: relative;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 16px 18px;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 128px;
+    }
+    .slot-card.side-a { border-color: rgba(198, 244, 50, 0.28); }
+    .slot-card.side-b { border-color: rgba(255, 111, 181, 0.28); }
+    .slot-card.empty {
+      border-style: dashed;
+      cursor: pointer;
+    }
+    .slot-card.dragover {
+      border-color: var(--lime);
+      background: rgba(198, 244, 50, 0.08);
+      transform: translateY(-1px);
+    }
+    .slot-card.side-b.dragover {
+      border-color: var(--pink);
+      background: rgba(255, 111, 181, 0.09);
+    }
+    .slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .slot-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .side-a .slot-tag {
+      background: rgba(198, 244, 50, 0.14);
+      color: var(--lime);
+    }
+    .side-b .slot-tag {
+      background: rgba(255, 111, 181, 0.15);
+      color: var(--pink);
+    }
+    .slot-btn {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px 9px;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .slot-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+    .slot-name {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .slot-name small {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .slot-meta {
+      margin-top: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .drop-hint {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .drop-sub {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .warn-chip {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--warn);
+      background: rgba(255, 179, 71, 0.1);
+      border: 1px solid rgba(255, 179, 71, 0.26);
+      border-radius: 8px;
+      padding: 5px 8px;
+      line-height: 1.45;
+    }
+
+    /* Quick demos */
+    .demo-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .demo-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .demo-label {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .chip-btn {
+      font-family: var(--cn);
+      font-size: 12.5px;
+      color: var(--ink);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+    }
+    .chip-btn:hover {
+      border-color: var(--pink);
+      background: rgba(255, 111, 181, 0.12);
+      transform: translateY(-1px);
+    }
+    .chip-btn.active {
+      border-color: var(--pink);
+      background: rgba(255, 111, 181, 0.18);
+      color: #fff;
+    }
+    .error-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(255, 90, 90, 0.12);
+      border: 1px solid rgba(255, 90, 90, 0.35);
+      color: #ff9c9c;
+      font-size: 13px;
+    }
+    .error-banner.show { display: block; }
+
+    /* Arena */
+    .arena {
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: linear-gradient(160deg, #110d2e 0%, #0d0a22 55%, #150e2b 100%);
+      padding: 24px;
+      box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+      margin-bottom: 24px;
+    }
+    .arena-empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+    }
+    .arena-empty strong {
+      display: block;
+      font-size: 16px;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+    .arena-empty p {
+      font-size: 13.5px;
+      line-height: 1.65;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .sb-side { min-width: 0; }
+    .sb-side.right { text-align: right; }
+    .sb-name {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .sb-side.left .sb-name { color: var(--lime); }
+    .sb-side.right .sb-name { color: var(--pink); }
+    .sb-tag {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .sb-score {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 10px;
+      font-family: var(--disp);
+      font-weight: 800;
+      font-size: 46px;
+      line-height: 0.9;
+      letter-spacing: -0.02em;
+      padding: 4px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+    }
+    .sb-score .a { color: var(--lime); }
+    .sb-score .b { color: var(--pink); }
+    .sb-score .colon { color: var(--faint); font-size: 32px; }
+
+    .verdict {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+    .verdict .v-label {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--lime);
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      margin-bottom: 4px;
+    }
+
+    /* Comparison rows */
+    .rows {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .row {
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      background: rgba(255, 255, 255, 0.025);
+      padding: 13px 15px;
+    }
+    .row-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .row-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .row-note {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+    }
+    .row-vals {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .val {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .val.right { text-align: right; }
+    .val-num {
+      font-family: var(--disp);
+      font-weight: 800;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: -0.02em;
+      color: rgba(246, 244, 238, 0.56);
+    }
+    .val.left.win .val-num { color: var(--lime); }
+    .val.right.win .val-num { color: var(--pink); }
+    .val.tie .val-num { color: var(--ink); }
+    .val-sub {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .bar-track {
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.07);
+      display: flex;
+      gap: 2px;
+    }
+    .bar-a {
+      height: 100%;
+      background: var(--lime);
+      border-radius: 999px 0 0 999px;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-b {
+      height: 100%;
+      background: var(--pink);
+      border-radius: 0 999px 999px 0;
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bar-dim { opacity: 0.35; }
+
+    /* Actions */
+    .actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 0;
+      background: var(--lime);
+      color: #0d0d0d;
+      font-family: var(--cn);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.04); }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink);
+      font-family: var(--cn);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--lime);
+      background: rgba(198, 244, 50, 0.08);
+    }
+
+    /* Footer run-mine box */
+    .run-box {
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .run-box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .run-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .run-link {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--lime);
+      text-decoration: none;
+    }
+    .run-link:hover { text-decoration: underline; }
+    .prompt-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.28);
+      padding: 10px 12px;
+    }
+    .prompt-bar code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--ink);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+    .copy-btn {
+      flex-shrink: 0;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(198, 244, 50, 0.35);
+      background: rgba(198, 244, 50, 0.12);
+      color: var(--lime);
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(198, 244, 50, 0.22); }
+    .run-foot {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    input[type="file"] { display: none; }
+
+    @media (max-width: 640px) {
+      .slots { grid-template-columns: 1fr; }
+      .vs-badge { text-align: center; font-size: 18px; padding: 0; }
+      .arena { padding: 18px 15px; }
+      .sb-score { font-size: 36px; padding: 4px 10px; }
+      .val-num { font-size: 23px; }
+      .prompt-bar { flex-direction: column; align-items: stretch; }
+      .prompt-bar code { white-space: normal; word-break: break-all; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <nav class="nav-links">
+        <a href="/wrapped/2026/">← 2026 Wrapped</a>
+        <span class="nav-sep">/</span>
+        <a href="/">songjian.li</a>
+      </nav>
+      <span class="local-pill"><i></i>仅本机浏览器读取 · 不上传</span>
+    </header>
+
+    <section class="hero">
+      <div class="kicker"><span class="dot"></span>WRAPPED 2026 · 1V1 COMPARE</div>
+      <h1>把你的年报拖进来，比一比</h1>
+      <p class="sub">
+        默认擂主是 <strong>abcdlsj</strong>。拖进你的 <code>metrics.public.json</code>（或分享版 <code>wrapped-*.html</code>），本地直接出战报；也可以两边都换成任意两个朋友的文件。
+      </p>
+    </section>
+
+    <div id="err" class="error-banner" role="alert"></div>
+
+    <section class="slots">
+      <div id="slotA" class="slot-card side-a" data-side="A">
+        <div class="slot-top">
+          <span class="slot-tag">擂主 · A</span>
+          <div>
+            <button type="button" class="slot-btn" id="pickA">换文件</button>
+          </div>
+        </div>
+        <div id="bodyA">
+          <div class="slot-name">加载中…</div>
+        </div>
+        <input id="fileA" type="file" accept=".json,.html,application/json,text/html">
+      </div>
+
+      <div class="vs-badge" aria-hidden="true">VS</div>
+
+      <div id="slotB" class="slot-card side-b empty" data-side="B">
+        <div class="slot-top">
+          <span class="slot-tag">挑战者 · B</span>
+          <div>
+            <button type="button" class="slot-btn" id="pickB">选文件</button>
+          </div>
+        </div>
+        <div id="bodyB">
+          <div class="drop-hint">拖进 metrics.public.json</div>
+          <div class="drop-sub">也支持直接拖分享版 HTML。文件只在当前标签页解析，关掉就没了。</div>
+        </div>
+        <input id="fileB" type="file" accept=".json,.html,application/json,text/html">
+      </div>
+    </section>
+
+    <div class="demo-bar">
+      <div class="demo-group">
+        <span class="demo-label">手头还没跑数据？先点一个模拟对手看看：</span>
+        <button type="button" class="chip-btn" data-demo="polite">礼貌早睡人</button>
+        <button type="button" class="chip-btn" data-demo="grinder">开坑夜猫子</button>
+      </div>
+      <button type="button" class="slot-btn" id="resetBtn" style="display:none;">清空对手</button>
+    </div>
+
+    <section id="arena" class="arena">
+      <div class="arena-empty">
+        <strong>等你拖进对手数据</strong>
+        <p>右边拖进你的 <code>metrics.public.json</code>，或者点上面任意一个模拟对手，立刻生成 8 项对比和可保存的 1080×1350 战报图。</p>
+      </div>
+    </section>
+
+    <section class="run-box">
+      <div class="run-box-top">
+        <span class="run-title">怎么生成自己的 <code>metrics.public.json</code>？</span>
+        <a class="run-link" href="https://github.com/abcdlsj/wrapped" target="_blank" rel="noreferrer">github.com/abcdlsj/wrapped ↗</a>
+      </div>
+      <div class="prompt-bar">
+        <code id="agentPrompt">按 https://github.com/abcdlsj/wrapped 给我生成一份年度报告。</code>
+        <button type="button" class="copy-btn" id="copyPrompt">复制</button>
+      </div>
+      <p class="run-foot">
+        直接把上面那句话发给 Claude Code 或 Codex。跑完后把 <code>out/dist/metrics.public.json</code>（或分享版 HTML）拖回这个页面就行；本页只读汇总数字，不会显示任何仓库名或 URL。
+      </p>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      A: null,
+      B: null,
+      demoKey: null,
+      lastCompare: null,
+    };
+
+    // Synthetic opponents clearly marked as mock so visitors can preview immediately.
+    const DEMOS = {
+      polite: {
+        _mock: true,
+        _label: "模拟对手",
+        year: 2026,
+        user: "礼貌早睡人",
+        redacted: true,
+        overview: { active_days: 224, days_so_far: 352, longest_streak: 21 },
+        ai: { prompts_total: 2180, tokens_total: 1850000000 },
+        attitude: { thanks: 382, please: 490, angry: 4, praise: 260, longest_prompt: 4120 },
+        git: { commits: 1420, late_commits: 12, latest_commit: { time: "06-14 00:42" }, repos: 19 },
+        waka: { ai_additions: 118000, human_additions: 462000, human_deletions: 198000, hours: 1090 },
+        graveyard: { new: 8, short: 1, one_commit: 0 },
+      },
+      grinder: {
+        _mock: true,
+        _label: "模拟对手",
+        year: 2026,
+        user: "开坑夜猫子",
+        redacted: true,
+        overview: { active_days: 334, days_so_far: 352, longest_streak: 112 },
+        ai: { prompts_total: 14820, tokens_total: 41200000000 },
+        attitude: { thanks: 19, please: 88, angry: 164, praise: 62, longest_prompt: 28900 },
+        git: { commits: 16240, late_commits: 2140, latest_commit: { time: "10-03 05:18" }, repos: 142 },
+        waka: { ai_additions: 2210000, human_additions: 92000, human_deletions: 165000, hours: 2140 },
+        graveyard: { new: 88, short: 41, one_commit: 19 },
+      },
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function showError(msg) {
+      const el = $("err");
+      if (!msg) {
+        el.textContent = "";
+        el.classList.remove("show");
+        return;
+      }
+      el.textContent = msg;
+      el.classList.add("show");
+    }
+
+    function fmtNum(n) {
+      if (n == null || Number.isNaN(n)) return "—";
+      return Math.round(n).toLocaleString("en-US");
+    }
+
+    function fmtTokens(n) {
+      if (!n || n <= 0) return "0";
+      if (n >= 1e8) return (n / 1e8).toFixed(n >= 1e10 ? 0 : 1).replace(/\.0$/, "") + " 亿";
+      if (n >= 1e4) return Math.round(n / 1e4).toLocaleString("en-US") + " 万";
+      return fmtNum(n);
+    }
+
+    function tokenAnalogy(n) {
+      if (!n || n <= 0) return "";
+      // Rough char/word scale: ~0.75 Chinese chars per token; Three-Body ~880k chars; EN Wikipedia ~4.5B words (~6B tokens)
+      if (n >= 6e9) return `约读 ${(n / 6e9).toFixed(1).replace(/\.0$/, "")} 遍英文维基`;
+      if (n >= 1.2e7) return `约读 ${Math.round(n / 1.17e6).toLocaleString("en-US")} 遍《三体》`;
+      if (n >= 1e5) return `约读 ${Math.round(n / 3e4)} 遍《小王子》`;
+      return "";
+    }
+
+    function fmtSignedLines(n) {
+      const abs = Math.abs(Math.round(n));
+      const str = abs >= 1e4 ? `${(abs / 1e4).toFixed(1).replace(/\.0$/, "")} 万行` : `${abs.toLocaleString("en-US")} 行`;
+      return n < 0 ? `本人净删 ${str}` : `本人净增 ${str}`;
+    }
+
+    function parseUploadedText(text, filename) {
+      const trimmed = text.trim();
+      let obj = null;
+      if (trimmed.startsWith("{")) {
+        obj = JSON.parse(trimmed);
+      } else {
+        const marker = "window.DATA=";
+        const idx = text.indexOf(marker);
+        if (idx === -1) {
+          throw new Error(`在 ${filename} 里没找到有效的 JSON 或 Wrapped 数据。`);
+        }
+        // Extract balanced JSON object starting after window.DATA=
+        let start = text.indexOf("{", idx + marker.length);
+        let depth = 0, inStr = false, esc = false, end = -1;
+        for (let i = start; i < text.length; i++) {
+          const ch = text[i];
+          if (inStr) {
+            if (esc) esc = false;
+            else if (ch === "\\") esc = true;
+            else if (ch === "\"") inStr = false;
+          } else {
+            if (ch === "\"") inStr = true;
+            else if (ch === "{") depth++;
+            else if (ch === "}") {
+              depth--;
+              if (depth === 0) { end = i + 1; break; }
+            }
+          }
+        }
+        if (end === -1) throw new Error(`${filename} 里的 DATA 块不完整。`);
+        obj = JSON.parse(text.slice(start, end));
+      }
+      if (!obj || typeof obj !== "object" || (!obj.overview && !obj.git && !obj.ai)) {
+        throw new Error(`${filename} 不像是 wrapped 生成的 metrics.public.json。`);
+      }
+      return sanitizeForCompare(obj);
+    }
+
+    // Strict allowlist: keep ONLY aggregate numeric metrics + user + year.
+    // Never retain repo names, URLs, search terms, or commit subjects in memory.
+    function sanitizeForCompare(raw) {
+      const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+      const ov = raw.overview || {};
+      const ai = raw.ai || {};
+      const att = raw.attitude || {};
+      const git = raw.git || {};
+      const waka = raw.waka || {};
+      const gy = raw.graveyard || {};
+      const latestRaw = git.latest_commit && typeof git.latest_commit.time === "string" ? git.latest_commit.time : "";
+      const latestClock = (latestRaw.match(/\d{2}:\d{2}/) || [""])[0];
+
+      return {
+        _mock: Boolean(raw._mock),
+        _label: raw._label || "",
+        user: String(raw.user || "匿名玩家").slice(0, 28),
+        year: num(raw.year) || 2026,
+        redacted: raw.redacted === true,
+        overview: {
+          active_days: num(ov.active_days),
+          longest_streak: num(ov.longest_streak),
+        },
+        ai: {
+          prompts_total: num(ai.prompts_total),
+          tokens_total: num(ai.tokens_total),
+          tokens_since: typeof ai.tokens_since === "string" && /^\d{4}-\d{2}-\d{2}$/.test(ai.tokens_since) ? ai.tokens_since.slice(5).replace(/^0/, "").replace("-0", "/") .replace("-", "/") : "",
+        },
+        attitude: {
+          thanks: num(att.thanks),
+          please: num(att.please),
+          angry: num(att.angry),
+          praise: num(att.praise),
+          longest_prompt: num(att.longest_prompt),
+        },
+        git: {
+          commits: num(git.commits),
+          late_commits: num(git.late_commits),
+          latest_clock: latestClock,
+          repos: num(git.repos),
+        },
+        waka: {
+          ai_additions: num(waka.ai_additions),
+          human_additions: num(waka.human_additions),
+          human_deletions: num(waka.human_deletions),
+          hours: num(waka.hours),
+        },
+        graveyard: {
+          new: num(gy.new),
+          short: num(gy.short),
+          one_commit: num(gy.one_commit),
+        },
+      };
+    }
+
+    function renderSlot(side) {
+      const data = state[side];
+      const card = $(side === "A" ? "slotA" : "slotB");
+      const body = $(side === "A" ? "bodyA" : "bodyB");
+
+      if (!data) {
+        card.classList.add("empty");
+        body.innerHTML = `
+          <div class="drop-hint">拖进 metrics.public.json</div>
+          <div class="drop-sub">也支持直接拖分享版 HTML。文件只在当前标签页解析，关掉就没了。</div>
+        `;
+        return;
+      }
+
+      card.classList.remove("empty");
+      const bits = [];
+      if (data.overview.active_days != null) bits.push(`${data.overview.active_days} 天在线`);
+      if (data.git.commits != null) bits.push(`${fmtNum(data.git.commits)} commits`);
+      if (data.ai.prompts_total != null) bits.push(`${fmtNum(data.ai.prompts_total)} prompts`);
+
+      const badge = data._mock ? "模拟对手" : (side === "A" && data.user === "abcdlsj" ? `${data.year} 擂主` : `${data.year} 数据`);
+      const warn = !data.redacted && !data._mock
+        ? `<div class="warn-chip">提示：这是对内版文件。本页只读汇总数字、不显示仓库名，但发给别人原文件前记得换分享版。</div>`
+        : "";
+
+      body.innerHTML = `
+        <div class="slot-name">${escapeHtml(data.user)} <small>${badge}</small></div>
+        <div class="slot-meta">${bits.join(" · ") || "已载入"}</div>
+        ${warn}
+      `;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function aiSharePct(d) {
+      const a = d.waka.ai_additions;
+      const h = d.waka.human_additions;
+      if (a == null || h == null || a + h <= 0) return null;
+      return (a / (a + h)) * 100;
+    }
+
+    function politenessScore(d) {
+      const ang = d.attitude.angry;
+      const thx = d.attitude.thanks;
+      if (ang == null && thx == null) return null;
+      return ((thx || 0) + 1) / ((ang || 0) + 1);
+    }
+
+    function buildComparison(A, B) {
+      const rows = [];
+
+      function pushRow({ id, title, note, valA, valB, dispA, dispB, subA, subB, barA, barB }) {
+        if (valA == null && valB == null) return;
+        const comparable = valA != null && valB != null;
+        let winner = "none";
+        if (comparable) {
+          if (Math.abs(valA - valB) < 1e-9) winner = "tie";
+          else winner = valA > valB ? "A" : "B";
+        }
+        const rawA = Math.max(0, barA != null ? barA : (valA || 0));
+        const rawB = Math.max(0, barB != null ? barB : (valB || 0));
+        const sum = rawA + rawB;
+        let pctA = 50, pctB = 50;
+        if (sum > 0) {
+          pctA = Math.max(6, Math.min(94, (rawA / sum) * 100));
+          pctB = 100 - pctA;
+        }
+        rows.push({
+          id, title, note, comparable, winner,
+          valA, valB,
+          dispA: valA == null ? "未统计" : dispA,
+          dispB: valB == null ? "未统计" : dispB,
+          subA: valA == null ? "缺该数据源" : (subA || ""),
+          subB: valB == null ? "缺该数据源" : (subB || ""),
+          pctA, pctB,
+        });
+      }
+
+      // 1. Active days
+      pushRow({
+        id: "active",
+        title: "全年在线天数",
+        note: "谁更离不开电脑",
+        valA: A.overview.active_days,
+        valB: B.overview.active_days,
+        dispA: `${fmtNum(A.overview.active_days)} 天`,
+        dispB: `${fmtNum(B.overview.active_days)} 天`,
+        subA: A.overview.longest_streak ? `最长连续 ${A.overview.longest_streak} 天` : "",
+        subB: B.overview.longest_streak ? `最长连续 ${B.overview.longest_streak} 天` : "",
+      });
+
+      // 2. Git commits
+      pushRow({
+        id: "commits",
+        title: "Git 提交次数",
+        note: "谁按提交更勤",
+        valA: A.git.commits,
+        valB: B.git.commits,
+        dispA: fmtNum(A.git.commits),
+        dispB: fmtNum(B.git.commits),
+        subA: A.git.repos ? `跨越 ${A.git.repos} 个仓库` : "",
+        subB: B.git.repos ? `跨越 ${B.git.repos} 个仓库` : "",
+      });
+
+      // 3. Prompts
+      pushRow({
+        id: "prompts",
+        title: "跟 AI 说了多少句",
+        note: "Prompt 总条数",
+        valA: A.ai.prompts_total,
+        valB: B.ai.prompts_total,
+        dispA: `${fmtNum(A.ai.prompts_total)} 条`,
+        dispB: `${fmtNum(B.ai.prompts_total)} 条`,
+        subA: A.attitude.longest_prompt ? `最长一条 ${fmtNum(A.attitude.longest_prompt)} 字` : "",
+        subB: B.attitude.longest_prompt ? `最长一条 ${fmtNum(B.attitude.longest_prompt)} 字` : "",
+      });
+
+      // 4. Tokens
+      const tokSub = (d) => [d.ai.tokens_since ? `${d.ai.tokens_since} 起统计` : "", tokenAnalogy(d.ai.tokens_total)].filter(Boolean).join(" · ");
+      pushRow({
+        id: "tokens",
+        title: "烧掉的 Token",
+        note: "谁更费电",
+        valA: A.ai.tokens_total && A.ai.tokens_total > 0 ? A.ai.tokens_total : null,
+        valB: B.ai.tokens_total && B.ai.tokens_total > 0 ? B.ai.tokens_total : null,
+        dispA: fmtTokens(A.ai.tokens_total),
+        dispB: fmtTokens(B.ai.tokens_total),
+        subA: tokSub(A),
+        subB: tokSub(B),
+      });
+
+      // 5. Late-night commits
+      pushRow({
+        id: "night",
+        title: "凌晨提交",
+        note: "0 点后谁还不睡",
+        valA: A.git.late_commits,
+        valB: B.git.late_commits,
+        dispA: `${fmtNum(A.git.late_commits)} 次`,
+        dispB: `${fmtNum(B.git.late_commits)} 次`,
+        subA: A.git.latest_clock ? `最晚到 ${A.git.latest_clock}` : "",
+        subB: B.git.latest_clock ? `最晚到 ${B.git.latest_clock}` : "",
+      });
+
+      // 6. Politeness to AI (more thanks / fewer angry wins!)
+      const pA = politenessScore(A);
+      const pB = politenessScore(B);
+      const politeSub = (d) => {
+        const t = d.attitude.thanks, a = d.attitude.angry;
+        if (t == null && a == null) return "";
+        if ((t || 0) >= (a || 0)) {
+          const r = (t || 0) / Math.max(1, a || 0);
+          return a ? `谢谢是发火的 ${r.toFixed(r >= 10 ? 0 : 1)} 倍` : `一次火没发`;
+        }
+        const r = (a || 0) / Math.max(1, t || 0);
+        return `发火是谢谢的 ${r.toFixed(r >= 10 ? 0 : 1)} 倍`;
+      };
+      pushRow({
+        id: "temper",
+        title: "谁对 AI 更客气",
+        note: "谢谢越多、发火越少越客气",
+        valA: pA,
+        valB: pB,
+        dispA: `谢 ${fmtNum(A.attitude.thanks)} / 火 ${fmtNum(A.attitude.angry)}`,
+        dispB: `谢 ${fmtNum(B.attitude.thanks)} / 火 ${fmtNum(B.attitude.angry)}`,
+        subA: politeSub(A),
+        subB: politeSub(B),
+        barA: pA != null ? Math.log10(1 + pA * 10) : 0,
+        barB: pB != null ? Math.log10(1 + pB * 10) : 0,
+      });
+
+      // 7. AI code share (WakaTime)
+      const aiPctA = aiSharePct(A);
+      const aiPctB = aiSharePct(B);
+      const netA = A.waka.human_additions != null && A.waka.human_deletions != null
+        ? A.waka.human_additions - A.waka.human_deletions : null;
+      const netB = B.waka.human_additions != null && B.waka.human_deletions != null
+        ? B.waka.human_additions - B.waka.human_deletions : null;
+      pushRow({
+        id: "lines",
+        title: "AI 写代码占比",
+        note: "谁更甩手掌柜（WakaTime）",
+        valA: aiPctA,
+        valB: aiPctB,
+        dispA: aiPctA != null ? `${aiPctA.toFixed(1)}%` : "未统计",
+        dispB: aiPctB != null ? `${aiPctB.toFixed(1)}%` : "未统计",
+        subA: netA != null ? fmtSignedLines(netA) : "",
+        subB: netB != null ? fmtSignedLines(netB) : "",
+      });
+
+      // 8. Graveyard / new repos
+      pushRow({
+        id: "graveyard",
+        title: "今年新开仓库",
+        note: "谁更爱开坑",
+        valA: A.graveyard.new,
+        valB: B.graveyard.new,
+        dispA: `${fmtNum(A.graveyard.new)} 个`,
+        dispB: `${fmtNum(B.graveyard.new)} 个`,
+        subA: A.graveyard.short != null ? `其中 ${A.graveyard.short} 个很快停更` : "",
+        subB: B.graveyard.short != null ? `其中 ${B.graveyard.short} 个很快停更` : "",
+      });
+
+      let scoreA = 0, scoreB = 0;
+      for (const r of rows) {
+        if (r.winner === "A") scoreA++;
+        else if (r.winner === "B") scoreB++;
+      }
+
+      const verdict = buildVerdict(A, B, rows, scoreA, scoreB);
+      return { rows, scoreA, scoreB, verdict };
+    }
+
+    // Plain-spoken, specific verdict — direct facts, no clichés.
+    function buildVerdict(A, B, rows, scoreA, scoreB) {
+      const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+      const total = rows.filter((r) => r.comparable).length;
+      const parts = [];
+
+      if (scoreA > scoreB) {
+        parts.push(`${total} 项里 ${A.user} 赢了 ${scoreA} 项。`);
+      } else if (scoreB > scoreA) {
+        parts.push(`${total} 项里 ${B.user} 赢了 ${scoreB} 项。`);
+      } else {
+        parts.push(`${total} 项打成 ${scoreA} : ${scoreB}，各占一半。`);
+      }
+
+      const temper = byId.temper;
+      if (temper && temper.comparable && temper.winner !== "tie") {
+        const polite = temper.winner === "A" ? A : B;
+        const blunt = temper.winner === "A" ? B : A;
+        const pThx = polite.attitude.thanks || 0;
+        const bThx = blunt.attitude.thanks || 0;
+        const bAng = blunt.attitude.angry || 0;
+        if (bAng >= 50 && pThx >= 30) {
+          parts.push(`${polite.user} 一年说了 ${fmtNum(pThx)} 次谢谢，${blunt.user} 只说了 ${fmtNum(bThx)} 次、发了 ${fmtNum(bAng)} 次火。`);
+        }
+      }
+
+      const lines = byId.lines;
+      if (lines && lines.comparable && Math.abs(lines.valA - lines.valB) >= 25) {
+        const aiHeavy = lines.valA > lines.valB ? A : B;
+        const handHeavy = lines.valA > lines.valB ? B : A;
+        const hi = Math.max(lines.valA, lines.valB).toFixed(0);
+        const lo = (100 - Math.min(lines.valA, lines.valB)).toFixed(0);
+        parts.push(`${aiHeavy.user} 新增代码 ${hi}% 是 AI 写的，${handHeavy.user} 还有 ${lo}% 是自己敲的。`);
+      } else {
+        const night = byId.night;
+        if (night && night.comparable && Math.max(night.valA, night.valB) >= 100 && night.winner !== "tie") {
+          const owl = night.winner === "A" ? A : B;
+          const clock = owl.git.latest_clock ? `，最晚一次在 ${owl.git.latest_clock}` : "";
+          parts.push(`${owl.user} 凌晨提交了 ${fmtNum(owl.git.late_commits)} 次${clock}。`);
+        }
+      }
+
+      return parts.join("");
+    }
+
+    function renderArena() {
+      const arena = $("arena");
+      const resetBtn = $("resetBtn");
+      resetBtn.style.display = state.B ? "inline-block" : "none";
+
+      if (!state.A || !state.B) {
+        state.lastCompare = null;
+        arena.innerHTML = `
+          <div class="arena-empty">
+            <strong>等你拖进对手数据</strong>
+            <p>右边拖进你的 <code>metrics.public.json</code>，或者点上面任意一个模拟对手，立刻生成 8 项对比和可保存的 1080×1350 战报图。</p>
+          </div>
+        `;
+        return;
+      }
+
+      const cmp = buildComparison(state.A, state.B);
+      state.lastCompare = cmp;
+
+      const rowsHtml = cmp.rows.map((r) => {
+        const clsA = r.winner === "A" ? "win" : (r.winner === "tie" ? "tie" : "");
+        const clsB = r.winner === "B" ? "win" : (r.winner === "tie" ? "tie" : "");
+        const dimA = r.winner === "B" ? "bar-dim" : "";
+        const dimB = r.winner === "A" ? "bar-dim" : "";
+        return `
+          <div class="row">
+            <div class="row-head">
+              <span class="row-title">${escapeHtml(r.title)}</span>
+              <span class="row-note">${escapeHtml(r.note)}</span>
+            </div>
+            <div class="row-vals">
+              <div class="val left ${clsA}">
+                <span class="val-num">${escapeHtml(r.dispA)}</span>
+                ${r.subA ? `<span class="val-sub">${escapeHtml(r.subA)}</span>` : ""}
+              </div>
+              <div class="val right ${clsB}">
+                <span class="val-num">${escapeHtml(r.dispB)}</span>
+                ${r.subB ? `<span class="val-sub">${escapeHtml(r.subB)}</span>` : ""}
+              </div>
+            </div>
+            <div class="bar-track" aria-hidden="true">
+              <div class="bar-a ${dimA}" style="width:${r.pctA.toFixed(1)}%"></div>
+              <div class="bar-b ${dimB}" style="width:${r.pctB.toFixed(1)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      arena.innerHTML = `
+        <div class="scoreboard">
+          <div class="sb-side left">
+            <div class="sb-name">${escapeHtml(state.A.user)}</div>
+            <div class="sb-tag">${state.A._mock ? "模拟对手" : `${state.A.year} Wrapped`}</div>
+          </div>
+          <div class="sb-score" aria-label="比分">
+            <span class="a">${cmp.scoreA}</span>
+            <span class="colon">:</span>
+            <span class="b">${cmp.scoreB}</span>
+          </div>
+          <div class="sb-side right">
+            <div class="sb-name">${escapeHtml(state.B.user)}</div>
+            <div class="sb-tag">${state.B._mock ? "模拟对手" : `${state.B.year} Wrapped`}</div>
+          </div>
+        </div>
+
+        <div class="verdict">
+          <div class="v-label">战报小结</div>
+          <div>${escapeHtml(cmp.verdict)}</div>
+        </div>
+
+        <div class="rows">${rowsHtml}</div>
+
+        <div class="actions">
+          <button type="button" class="btn-primary" id="savePoster">保存 1080×1350 战报图（PNG）</button>
+          <button type="button" class="btn-secondary" id="swapBtn">左右互换</button>
+        </div>
+      `;
+
+      $("savePoster").addEventListener("click", exportPosterPNG);
+      $("swapBtn").addEventListener("click", () => {
+        const tmp = state.A;
+        state.A = state.B;
+        state.B = tmp;
+        renderSlot("A");
+        renderSlot("B");
+        renderArena();
+      });
+    }
+
+    // Native Canvas 2D 1080x1350 (4:5) PNG export — crisp, offline, zero dependencies.
+    function exportPosterPNG() {
+      if (!state.A || !state.B || !state.lastCompare) return;
+      const A = state.A, B = state.B, cmp = state.lastCompare;
+      const W = 1080, H = 1350;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // Background
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, "#0f0b2a");
+      bg.addColorStop(0.6, "#0b0a18");
+      bg.addColorStop(1, "#180f2e");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle atmospheric blobs
+      const g1 = ctx.createRadialGradient(930, 120, 20, 930, 120, 380);
+      g1.addColorStop(0, "rgba(108, 82, 255, 0.34)");
+      g1.addColorStop(1, "rgba(108, 82, 255, 0)");
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, W, H);
+
+      const g2 = ctx.createRadialGradient(140, 1240, 20, 140, 1240, 360);
+      g2.addColorStop(0, "rgba(255, 111, 181, 0.22)");
+      g2.addColorStop(1, "rgba(255, 111, 181, 0)");
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, W, H);
+
+      const pad = 64;
+      const innerW = W - pad * 2;
+      const mono = '"SF Mono", Menlo, monospace';
+      const sans = '"PingFang SC", "Hiragino Sans GB", -apple-system, sans-serif';
+      const disp = '"Avenir Next Condensed", "Avenir Next", "Helvetica Neue", "PingFang SC", sans-serif';
+
+      // Kicker
+      ctx.fillStyle = "#c6f432";
+      ctx.beginPath();
+      ctx.arc(pad + 7, 74, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.font = `600 22px ${mono}`;
+      ctx.fillText(`WRAPPED ${A.year || 2026} · 1V1 PK`, pad + 26, 82);
+
+      // Names + score
+      ctx.font = `700 44px ${sans}`;
+      ctx.fillStyle = "#c6f432";
+      ctx.textAlign = "left";
+      ctx.fillText(A.user, pad, 162);
+
+      ctx.fillStyle = "#ff6fb5";
+      ctx.textAlign = "right";
+      ctx.fillText(B.user, W - pad, 162);
+
+      ctx.textAlign = "center";
+      ctx.font = `800 68px ${disp}`;
+      ctx.fillStyle = "#f6f4ee";
+      ctx.fillText(`${cmp.scoreA} : ${cmp.scoreB}`, W / 2, 168);
+
+      // Verdict box
+      ctx.textAlign = "left";
+      const vTop = 200;
+      const vLines = wrapText(ctx, cmp.verdict, innerW - 48, `500 24px ${sans}`, 3);
+      const vH = 38 + vLines.length * 36;
+      roundRect(ctx, pad, vTop, innerW, vH, 18);
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.12)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.font = `500 24px ${sans}`;
+      ctx.fillStyle = "#f6f4ee";
+      vLines.forEach((line, i) => ctx.fillText(line, pad + 24, vTop + 44 + i * 36));
+
+      // Rows (fit up to 8 cleanly)
+      const list = cmp.rows.slice(0, 8);
+      const startY = vTop + vH + 26;
+      const availH = H - startY - 82;
+      const gap = 14;
+      const rowH = Math.min(106, Math.floor((availH - gap * (list.length - 1)) / Math.max(1, list.length)));
+
+      list.forEach((r, idx) => {
+        const y = startY + idx * (rowH + gap);
+        roundRect(ctx, pad, y, innerW, rowH, 16);
+        ctx.fillStyle = "rgba(255,255,255,0.035)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.09)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Title
+        ctx.textAlign = "center";
+        ctx.font = `600 20px ${sans}`;
+        ctx.fillStyle = "rgba(246,244,238,0.68)";
+        ctx.fillText(r.title, W / 2, y + 32);
+
+        // Values
+        ctx.font = `800 34px ${disp}`;
+        ctx.textAlign = "left";
+        ctx.fillStyle = r.winner === "A" ? "#c6f432" : "rgba(246,244,238,0.58)";
+        ctx.fillText(r.dispA, pad + 22, y + 58);
+
+        ctx.textAlign = "right";
+        ctx.fillStyle = r.winner === "B" ? "#ff6fb5" : "rgba(246,244,238,0.58)";
+        ctx.fillText(r.dispB, W - pad - 22, y + 58);
+
+        // Tug bar
+        const barX = pad + 22;
+        const barY = y + rowH - 22;
+        const barW = innerW - 44;
+        const barH = 10;
+        const wA = Math.max(10, (barW - 4) * (r.pctA / 100));
+        const wB = Math.max(10, barW - 4 - wA);
+
+        roundRect(ctx, barX, barY, wA, barH, 5);
+        ctx.fillStyle = r.winner === "B" ? "rgba(198,244,50,0.34)" : "#c6f432";
+        ctx.fill();
+
+        roundRect(ctx, barX + wA + 4, barY, wB, barH, 5);
+        ctx.fillStyle = r.winner === "A" ? "rgba(255,111,181,0.34)" : "#ff6fb5";
+        ctx.fill();
+      });
+
+      // Footer
+      ctx.textAlign = "left";
+      ctx.font = `600 20px ${mono}`;
+      ctx.fillStyle = "rgba(246,244,238,0.5)";
+      ctx.fillText("songjian.li/wrapped/compare", pad, H - 34);
+      ctx.textAlign = "right";
+      ctx.fillText("github.com/abcdlsj/wrapped", W - pad, H - 34);
+
+      const link = document.createElement("a");
+      const safe = (s) => s.replace(/[^\w\u4e00-\u9fa5-]+/g, "_");
+      link.download = `wrapped-pk-${safe(A.user)}-vs-${safe(B.user)}.png`;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function wrapText(ctx, text, maxW, font, maxLines) {
+      ctx.font = font;
+      const lines = [];
+      let cur = "";
+      for (const ch of text) {
+        if (ctx.measureText(cur + ch).width > maxW) {
+          lines.push(cur);
+          cur = ch;
+          if (lines.length === maxLines - 1) break;
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    async function handleFile(side, file) {
+      showError("");
+      try {
+        const text = await file.text();
+        state[side] = parseUploadedText(text, file.name);
+        if (side === "B") {
+          state.demoKey = null;
+          document.querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("active"));
+        }
+        renderSlot(side);
+        renderArena();
+      } catch (e) {
+        showError(e.message || "文件解析失败，请确认拖入的是 metrics.public.json 或分享版 HTML。");
+      }
+    }
+
+    function bindSlot(side) {
+      const card = $(side === "A" ? "slotA" : "slotB");
+      const input = $(side === "A" ? "fileA" : "fileB");
+      const pick = $(side === "A" ? "pickA" : "pickB");
+
+      pick.addEventListener("click", (e) => { e.stopPropagation(); input.click(); });
+      card.addEventListener("click", () => {
+        if (card.classList.contains("empty")) input.click();
+      });
+      input.addEventListener("change", () => {
+        if (input.files && input.files[0]) handleFile(side, input.files[0]);
+        input.value = "";
+      });
+
+      ["dragenter", "dragover"].forEach((ev) => {
+        card.addEventListener(ev, (e) => {
+          e.preventDefault();
+          card.classList.add("dragover");
+        });
+      });
+      ["dragleave", "drop"].forEach((ev) => {
+        card.addEventListener(ev, (e) => {
+          e.preventDefault();
+          card.classList.remove("dragover");
+        });
+      });
+      card.addEventListener("drop", (e) => {
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) handleFile(side, f);
+      });
+    }
+
+    bindSlot("A");
+    bindSlot("B");
+
+    document.querySelectorAll(".chip-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        showError("");
+        const key = btn.dataset.demo;
+        state.demoKey = key;
+        state.B = sanitizeForCompare(DEMOS[key]);
+        document.querySelectorAll(".chip-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderSlot("B");
+        renderArena();
+      });
+    });
+
+    $("resetBtn").addEventListener("click", () => {
+      state.B = null;
+      state.demoKey = null;
+      document.querySelectorAll(".chip-btn").forEach((b) => b.classList.remove("active"));
+      renderSlot("B");
+      renderArena();
+    });
+
+    $("copyPrompt").addEventListener("click", async () => {
+      const btn = $("copyPrompt");
+      try {
+        await navigator.clipboard.writeText($("agentPrompt").textContent.trim());
+        btn.textContent = "已复制";
+        setTimeout(() => { btn.textContent = "复制"; }, 2000);
+      } catch {
+        btn.textContent = "请手动复制";
+      }
+    });
+
+    // Load default champion (abcdlsj) from local static JSON; support ?demo=polite for quick preview.
+    (async () => {
+      try {
+        const res = await fetch("/wrapped/2026/metrics.public.json");
+        if (!res.ok) throw new Error("load failed");
+        const raw = await res.json();
+        state.A = sanitizeForCompare(raw);
+      } catch {
+        showError("默认擂主数据加载失败，请手动拖入两个 metrics.public.json。");
+      }
+      renderSlot("A");
+      renderSlot("B");
+      const demoParam = new URLSearchParams(location.search).get("demo");
+      if (demoParam && DEMOS[demoParam]) {
+        state.demoKey = demoParam;
+        state.B = sanitizeForCompare(DEMOS[demoParam]);
+        document.querySelectorAll(".chip-btn").forEach((b) => b.classList.toggle("active", b.dataset.demo === demoParam));
+        renderSlot("B");
+      }
+      renderArena();
+    })();
+  </script>
+</body>
+</html>
