@@ -880,6 +880,7 @@ export const APPS: AppEntry[] = [
     index: '15',
     name: 'RSSy',
     repo: 'abcdlsj/rssy',
+    version: 'v0.2.0',
     category: 'self-hosted',
     platforms: ['Web (PWA)', 'Docker'],
     icon: '/media/icons/rssy.svg',
@@ -887,52 +888,46 @@ export const APPS: AppEntry[] = [
     stack: 'Go · HTML Templates · SQLite / PostgreSQL · Google Reader API',
     license: 'MIT',
     oneLiner: {
-      zh: '自托管 RSS 订阅管理与阅读站点，支持 OPML 导入导出、AI 文章摘要、RSSHub 发现与 Google Reader API 同步。',
-      en: 'A self-hosted RSS reader and subscription hub with OPML import/export, AI summaries, RSSHub discovery, and Google Reader API sync.',
+      zh: 'Following 关注流与 Buzzing 推荐流双信息流自托管 RSS 阅读器，支持 OPML 迁移、PWA 与 Google Reader API 同步。',
+      en: 'A self-hosted dual-stream RSS reader pairing a Following feed with a Buzzing discovery stream, OPML migration, PWA, and Google Reader API sync.',
     },
     summary: {
-      zh: '回归文字阅读本质的自托管订阅站，支持 GitHub OAuth 登录与 SQLite / PostgreSQL 存储。内置桌面分栏阅读流、AI 每日摘要、自托管 RSSHub 路由探索页，并兼容 Google Reader API 供第三方客户端同步。',
-      en: 'A quiet, self-hosted feed reader backed by SQLite or PostgreSQL and GitHub OAuth. Includes split-pane stream reading, AI summaries, built-in RSSHub route discovery, standalone PWA support, and Google Reader API sync.',
+      zh: '回归正文直读的自托管订阅站，由 Following 关注流与 Buzzing 聚合推荐流组成。居中双栏编辑式排版直接展开原文阅读，右侧轻交互标记已读与收藏；Buzzing 聚合热点源并支持按 For You / Hot / Latest 与来源筛选，兼容 Google Reader API 供第三方客户端同步。',
+      en: 'A self-hosted feed reader built for direct reading, pairing a centered editorial Following timeline with a Buzzing discovery stream. Browse subscribed feeds by topic or time window, explore ranked items across curated sources via For You, Hot, and Latest, and sync native clients through the Google Reader API.',
     },
     features: [
       {
-        title: { zh: '专注阅读与分栏信息流', en: 'Focused reading & stream view' },
+        title: { zh: 'Following 编辑式关注流', en: 'Following editorial stream' },
         detail: {
-          zh: '支持按标签筛选未读、快捷键浏览、文章收藏，以及桌面分栏与移动端独立 PWA 体验。',
-          en: 'Category filters, keyboard shortcuts, desktop split-pane stream, and a standalone mobile PWA layout.',
+          zh: '居中双栏正文直读，按主题与时间窗口筛选，支持快捷键、星标收藏与浅色 / 深色 / 跟随系统三态切换。',
+          en: 'Centered dual-column direct reading with topic and time-window filters, shortcuts, starring, and light/dark/system themes.',
         },
       },
       {
-        title: { zh: 'AI 摘要与 RSSHub 发现', en: 'AI summary & RSSHub explore' },
+        title: { zh: 'Buzzing 极简推荐流', en: 'Buzzing discovery stream' },
         detail: {
-          zh: '内置文章摘要视图与 RSSHub 路由注册表检索，一键把新源加入订阅并支持 OPML 完整迁移。',
-          en: 'Summarizes unread articles on demand and browses your RSSHub route registry with one-click subscription and OPML export.',
+          zh: '聚合热点与社区源，提供 For You / Hot / Latest 视图与左侧来源筛选，兼顾订阅管理与日常发现。',
+          en: 'Aggregates curated feeds across For You, Hot, and Latest views with left-rail source filtering alongside your own subscriptions.',
         },
       },
       {
-        title: { zh: 'Google Reader API 同步', en: 'Google Reader API sync' },
+        title: { zh: 'OPML 与 Google Reader API', en: 'OPML & Google Reader API' },
         detail: {
-          zh: '可作为个人订阅中枢，直接对接支持 Google Reader 协议的桌面与移动端阅读器。',
-          en: 'Acts as your personal sync backend for native desktop and mobile RSS clients via the Google Reader protocol.',
+          zh: '支持 OPML 完整导入导出与移动端独立 PWA，并可直接作为桌面与移动端阅读器的同步后端。',
+          en: 'Full OPML import/export, standalone mobile PWA support, and a personal sync backend for Google Reader-compatible clients.',
         },
       },
     ],
     screenshots: [
       {
-        src: '/media/shots/rssy/unreads.webp',
-        label: { zh: '未读列表', en: 'Unreads' },
+        src: '/media/shots/rssy/following-light.webp',
+        srcDark: '/media/shots/rssy/following-dark.webp',
+        label: { zh: 'Following 关注流', en: 'Following Feed' },
       },
       {
-        src: '/media/shots/rssy/stream.webp',
-        label: { zh: '分栏阅读流', en: 'Reading Stream' },
-      },
-      {
-        src: '/media/shots/rssy/summary.webp',
-        label: { zh: 'AI 摘要', en: 'AI Summary' },
-      },
-      {
-        src: '/media/shots/rssy/explore.webp',
-        label: { zh: '订阅发现', en: 'Explore' },
+        src: '/media/shots/rssy/buzzing-light.webp',
+        srcDark: '/media/shots/rssy/buzzing-dark.webp',
+        label: { zh: 'Buzzing 推荐流', en: 'Buzzing Stream' },
       },
     ],
   },
