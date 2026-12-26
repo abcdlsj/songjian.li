@@ -238,6 +238,12 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState)
   }, [])
 
+  // Sync <html lang> with active site mode and UI language for typography rules (e.g. text-autospace)
+  useEffect(() => {
+    document.documentElement.lang =
+      siteMode === 'home' ? 'en' : lang === 'zh' ? 'zh-CN' : 'en'
+  }, [siteMode, lang])
+
   // Global ⌘K / / listener
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
